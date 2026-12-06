@@ -1,6 +1,6 @@
 'use client';
 
-import { ReactNode } from 'react';
+import { ReactNode, Suspense } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState, useEffect } from 'react';
 import { AuthProvider } from '@/lib/auth/AuthContext';
@@ -30,9 +30,11 @@ export function Providers({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <ScrollReset />
+        <Suspense fallback={null}>
+          <ScrollReset />
+        </Suspense>
         {children}
       </AuthProvider>
     </QueryClientProvider>
   );
-}`;`
+}

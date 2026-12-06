@@ -152,7 +152,7 @@ function ProblemWorkspace({ problem }: ProblemWorkspaceProps) {
 
   const handleLanguageChange = useCallback((newLang: LanguageId) => {
     setLanguage(newLang);
-  }, []);
+  }, [newLang]);
 
   // Sample I/O display
   const sampleInput = problem.sampleInput;

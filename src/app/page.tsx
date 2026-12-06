@@ -74,7 +74,8 @@ export default function HomePage() {
     setCode(DEFAULT_CODE[newLang] || '');
     setOutput(undefined);
     setError(undefined);
-  }, []);
+    setCodeContext(null);
+  }, [setCodeContext]);
 
   return (
     <div className="min-h-screen bg-background">
