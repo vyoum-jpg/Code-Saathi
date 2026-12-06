@@ -977,7 +977,7 @@ const multiply = (a, b) => a * b;</code></pre>
 
       <h3>Template Literals</h3>
       <pre><code>const name = "Yaar";
-const greeting = `Hello, ${name}!`;
+const greeting = `Hello, \${name}!`;
 console.log(greeting); // Hello, Yaar!
 
 // Multi-line
@@ -993,7 +993,7 @@ console.log(age);  // 25</code></pre>
 
       <h3>Default Parameters</h3>
       <pre><code>function greet(name, greeting = "Hello") {
-    return `${greeting}, ${name}`;
+    return \`\${greeting}, \${name}\`;
 }
 
 console.log(greet("Yaar"));      // Hello, Yaar!
