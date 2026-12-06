@@ -9,6 +9,7 @@ import type { ArenaProblemProgress, CodeSubmission, UserProgress } from '@/lib/y
 /** Loads progress for the currently signed-in Supabase user and clears it on account changes. */
 export function ProgressSync() {
   const { user, loading } = useAuth();
+  const userId = user?.id;
   const clearUserProgress = useYaarStore((state) => state.clearUserProgress);
   const replaceArenaProgress = useYaarStore((state) => state.replaceArenaProgress);
   const replaceLessonProgress = useYaarStore((state) => state.replaceLessonProgress);
@@ -19,7 +20,7 @@ export function ProgressSync() {
     let active = true;
     clearUserProgress();
 
-    if (!user) return () => { active = false; };
+    if (!userId) return () => { active = false; };
 
     const loadProgress = async () => {
       const [arenaResult, lessonResult] = await Promise.all([
@@ -62,7 +63,7 @@ export function ProgressSync() {
         const lessonProgress: Record<string, UserProgress> = {};
         for (const row of lessonResult.data || []) {
           lessonProgress[row.lessonId] = {
-            userId: user.id,
+            userId,
             lessonId: row.lessonId,
             completed: row.completed,
             completedAt: row.completedAt ? new Date(row.completedAt) : undefined,
@@ -78,7 +79,7 @@ export function ProgressSync() {
     });
 
     return () => { active = false; };
-  }, [user?.id, loading, clearUserProgress, replaceArenaProgress, replaceLessonProgress]);
+  }, [userId, loading, clearUserProgress, replaceArenaProgress, replaceLessonProgress]);
 
   return null;
 }

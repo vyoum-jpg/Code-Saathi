@@ -245,6 +245,13 @@ async function runTestsWithOnlineCompiler(
       };
     }
 
+    const toFiniteNumber = (value: number | string | undefined): number | undefined => {
+      if (typeof value === 'number') return Number.isFinite(value) ? value : undefined;
+      if (typeof value !== 'string') return undefined;
+      const parsed = Number.parseFloat(value);
+      return Number.isFinite(parsed) ? parsed : undefined;
+    };
+
     const results = result.tests.map((test, index) => {
       const hidden = Boolean(testCases[index]?.hidden);
       const status = typeof test.verdict === 'string' ? test.verdict.toLowerCase() : 'unknown';
@@ -254,8 +261,8 @@ async function runTestsWithOnlineCompiler(
         actual: hidden ? '' : test.output ?? '',
         passed: status === 'accepted',
         hidden,
-        time: test.time,
-        memory: test.memory,
+        time: toFiniteNumber(test.time),
+        memory: toFiniteNumber(test.memory),
         status,
       };
     });
