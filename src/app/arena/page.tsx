@@ -90,7 +90,7 @@ export default function ArenaPage() {
             </h1>
             <p className="mx-auto max-w-2xl text-lg sm:text-xl text-muted-foreground">
               Practice coding problems, compete with yourself, and master algorithms with Code Yaar by your side.
-              <span className="hidden sm:inline"> 25 problems across 7 topics.</span>
+              <span className="hidden sm:inline"> {arenaProblems.length} problems across {arenaTopics.length} topics.</span>
             </p>
             <div className="flex flex-wrap items-center justify-center gap-4 text-sm text-muted-foreground">
               <span className="flex items-center gap-1.5">

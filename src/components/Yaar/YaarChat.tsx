@@ -206,9 +206,9 @@ export function YaarChat({ className }: YaarChatProps) {
   };
 
   return (
-    <div className={cn('relative flex flex-col h-full bg-card border-l dark:border-gray-700', className)}>
+    <div className={cn('relative flex flex-col h-full min-h-0 bg-[#070b14] text-slate-100 border-l border-slate-800', className)} style={{ backgroundColor: '#070b14', isolation: 'isolate' }}>
       {/* Header */}
-      <div className="flex items-center justify-between p-4 border-b bg-muted/30 flex-shrink-0">
+      <div className="flex items-center justify-between p-4 border-b border-slate-800 bg-[#0b1220] flex-shrink-0">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-orange-500 flex items-center justify-center flex-shrink-0">
             <span className="text-lg">🤝</span>
@@ -244,7 +244,7 @@ export function YaarChat({ className }: YaarChatProps) {
 
       {/* Mode Selector Dropdown */}
       {showModeSelector && (
-        <div className="absolute top-full right-0 z-50 mt-2 animate-slide-down glass-strong rounded-xl shadow-lg border p-2 min-w-[180px] max-w-[240px]">
+        <div className="absolute top-full right-0 z-50 mt-2 animate-slide-down bg-[#111827] text-slate-100 rounded-xl shadow-2xl border border-slate-700 p-2 min-w-[180px] max-w-[240px]">
           {(Object.keys(YAAR_MODE_LABELS) as YaarMode[]).map((mode) => (
             <button
               key={mode}
@@ -288,7 +288,7 @@ export function YaarChat({ className }: YaarChatProps) {
       <div
         ref={messagesContainerRef}
         onScroll={handleMessagesScroll}
-        className="flex-1 overflow-y-auto p-4 space-y-4 min-h-0"
+        className="flex-1 min-h-0 overflow-y-auto p-4 space-y-4 bg-[#070b14]"
       >
         {messages.length === 0 && (
           <div className="text-center py-8 text-muted-foreground flex-1 flex flex-col items-center justify-center">
@@ -323,7 +323,7 @@ export function YaarChat({ className }: YaarChatProps) {
       </div>
 
       {/* Quick Actions */}
-      <div className="px-4 py-3 border-t bg-muted/30 flex-shrink-0">
+      <div className="px-4 py-3 border-t border-slate-800 bg-[#0b1220] flex-shrink-0">
         <div className="flex flex-wrap gap-2 mb-3">
           {[
             { id: 'explain', label: '💡 Explain', desc: 'Selected code' },
@@ -427,7 +427,7 @@ function MessageBubble({ message, renderContent }: { message: any; renderContent
           'inline-block max-w-[85%] px-4 py-2 rounded-2xl',
           isUser
             ? 'bg-primary text-primary-foreground rounded-br-md'
-            : 'bg-muted text-foreground rounded-bl-md'
+            : 'bg-[#172235] text-slate-100 rounded-bl-md'
         )}>
           {message.isStreaming ? (
             <div className="flex items-center gap-2 text-sm">
@@ -476,7 +476,7 @@ function YaarChatCompact() {
   }
 
   return (
-    <div className="fixed bottom-4 right-4 z-50 w-[calc(100vw-2rem)] max-w-[400px] h-[min(560px,calc(100dvh-2rem))] bg-card border shadow-2xl rounded-2xl flex flex-col overflow-hidden animate-slide-up">
+    <div className="fixed bottom-4 right-4 z-50 w-[calc(100vw-2rem)] max-w-[400px] h-[min(560px,calc(100dvh-2rem))] bg-[#070b14] text-slate-100 border border-slate-700 shadow-2xl rounded-2xl flex flex-col overflow-hidden animate-slide-up" style={{ backgroundColor: "#070b14", isolation: "isolate" }}>
       <div className="flex items-center justify-between p-3 border-b bg-gradient-to-r from-primary/10 to-orange-500/10">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-orange-500 flex items-center justify-center">

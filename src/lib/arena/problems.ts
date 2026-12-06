@@ -41,6 +41,9 @@ const topics = [
   'Searching & Sorting',
   'Functions & Recursion',
   'Data Structures',
+  'Dynamic Programming',
+  'Graphs',
+  'Monotonic Stack',
 ];
 
 export const arenaProblems: Problem[] = [
@@ -1588,6 +1591,110 @@ int main() {
 }`,
     },
   },
+  {
+    id: 'longest-increasing-subsequence',
+    title: 'Longest Increasing Subsequence',
+    description: `Given an integer array, find the length of its longest strictly increasing subsequence. A subsequence is formed by deleting zero or more elements without changing the order of the remaining elements. The selected elements do not need to be contiguous.
+
+You should aim for an O(N log N) solution.`,
+    difficulty: 'hard',
+    topic: 'Dynamic Programming',
+    inputFormat: 'First line: N. Second line: N space-separated integers.',
+    outputFormat: 'Print one integer: the length of the longest strictly increasing subsequence.',
+    constraints: '1 ≤ N ≤ 200000; -10^9 ≤ A[i] ≤ 10^9',
+    sampleInput: `8\n10 9 2 5 3 7 101 18`,
+    sampleOutput: '4',
+    explanation: 'One longest increasing subsequence is [2, 3, 7, 18], which has length 4. Maintain the smallest possible tail value for each subsequence length and use binary search to update it.',
+    testCases: [
+      { input: '8\n10 9 2 5 3 7 101 18', expectedOutput: '4', description: 'Standard example' },
+      { input: '5\n1 2 3 4 5', expectedOutput: '5', description: 'Already increasing' },
+      { input: '6\n5 5 5 5 5 5', expectedOutput: '1', description: 'Equal values are not strictly increasing' },
+      { input: '7\n-7 -3 4 5 2 6 8', expectedOutput: '6', description: 'Negative and positive values' },
+    ],
+    hiddenTestCases: [],
+    starterCode: {
+      python: `def solve():\n    n = int(input())\n    nums = list(map(int, input().split()))\n    # TODO: Find the LIS length in O(n log n).\n    print(result)\n\nif __name__ == "__main__":\n    solve()`,
+      c: `#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int n;\n    scanf("%d", &n);\n    int *a = malloc((size_t)n * sizeof(int));\n    for (int i = 0; i < n; i++) scanf("%d", &a[i]);\n    // TODO: Find the LIS length in O(n log n).\n    printf("%d\\n", result);\n    free(a);\n    return 0;\n}`
+    },
+  },
+  {
+    id: 'dijkstra-shortest-paths',
+    title: 'Dijkstra: Shortest Paths',
+    description: `You are given an undirected weighted graph with N vertices numbered from 1 to N. All edge weights are positive. Given a source vertex S, find the shortest distance from S to every vertex.
+
+Print -1 for a vertex that cannot be reached from S. An efficient priority-queue implementation is expected.`,
+    difficulty: 'hard',
+    topic: 'Graphs',
+    inputFormat: 'First line: N M. Next M lines: U V W describing an undirected edge. Last line: source vertex S.',
+    outputFormat: 'Print N space-separated shortest distances in vertex order 1 through N. Use -1 for unreachable vertices.',
+    constraints: '1 ≤ N ≤ 100000; 0 ≤ M ≤ 200000; 1 ≤ W ≤ 10^9; 1 ≤ U,V,S ≤ N',
+    sampleInput: `5 6\n1 2 2\n1 3 4\n2 3 1\n2 4 7\n3 5 3\n4 5 1\n1`,
+    sampleOutput: '0 2 3 7 6',
+    explanation: 'Use Dijkstra’s algorithm with a min-priority queue. When a shorter route to a neighbour is found, update its distance and push the new pair into the queue. Ignore stale queue entries.',
+    testCases: [
+      { input: '5 6\n1 2 2\n1 3 4\n2 3 1\n2 4 7\n3 5 3\n4 5 1\n1', expectedOutput: '0 2 3 7 6', description: 'Standard weighted graph' },
+      { input: '3 1\n1 2 4\n1', expectedOutput: '0 4 -1', description: 'Unreachable vertex' },
+      { input: '4 5\n1 2 1\n1 3 1\n2 3 1\n2 4 5\n3 4 2\n4', expectedOutput: '3 3 2 0', description: 'Source is the final vertex' },
+    ],
+    hiddenTestCases: [],
+    starterCode: {
+      python: `import heapq\n\ndef solve():\n    n, m = map(int, input().split())\n    graph = [[] for _ in range(n + 1)]\n    for _ in range(m):\n        u, v, w = map(int, input().split())\n        graph[u].append((v, w))\n        graph[v].append((u, w))\n    source = int(input())\n    # TODO: Run Dijkstra with a min-heap.\n    print(*distances)\n\nif __name__ == "__main__":\n    solve()`,
+      c: `#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int n, m;\n    scanf("%d %d", &n, &m);\n    // TODO: Build an adjacency list and run Dijkstra with a min-heap.\n    // Use long long for distances.\n    return 0;\n}`
+    },
+  },
+  {
+    id: 'largest-rectangle-histogram',
+    title: 'Largest Rectangle in a Histogram',
+    description: `A histogram contains N adjacent bars. Each bar has width 1 and a non-negative height. Find the maximum rectangular area that can be formed using one or more consecutive bars.
+
+The expected solution uses a monotonic stack and runs in O(N) time.`,
+    difficulty: 'hard',
+    topic: 'Monotonic Stack',
+    inputFormat: 'First line: N. Second line: N space-separated non-negative bar heights.',
+    outputFormat: 'Print the maximum rectangle area as an integer.',
+    constraints: '1 ≤ N ≤ 200000; 0 ≤ height[i] ≤ 10^9',
+    sampleInput: `6\n2 1 5 6 2 3`,
+    sampleOutput: '10',
+    explanation: 'The largest rectangle spans the bars with heights 5 and 6. Its limiting height is 5 and its width is 2, giving area 10. A monotonic increasing stack finds the first smaller bar on each side.',
+    testCases: [
+      { input: '6\n2 1 5 6 2 3', expectedOutput: '10', description: 'Standard histogram' },
+      { input: '4\n4 4 4 4', expectedOutput: '16', description: 'All bars equal' },
+      { input: '5\n1 2 3 4 5', expectedOutput: '9', description: 'Increasing heights' },
+      { input: '1\n100', expectedOutput: '100', description: 'Single bar' },
+    ],
+    hiddenTestCases: [],
+    starterCode: {
+      python: `def solve():\n    n = int(input())\n    heights = list(map(int, input().split()))\n    # TODO: Use a monotonic stack for O(n) time.\n    print(max_area)\n\nif __name__ == "__main__":\n    solve()`,
+      c: `#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int n;\n    scanf("%d", &n);\n    long long *h = malloc((size_t)n * sizeof(long long));\n    for (int i = 0; i < n; i++) scanf("%lld", &h[i]);\n    // TODO: Use an index stack for an O(n) solution.\n    printf("%lld\\n", max_area);\n    free(h);\n    return 0;\n}`
+    },
+  },
+  {
+    id: 'minimum-window-substring',
+    title: 'Minimum Window Substring',
+    description: `Given two strings S and T, find the shortest substring of S that contains every character of T, including duplicates. Character matching is case-sensitive.
+
+If more than one shortest window exists, return the one with the smallest starting index. If no valid window exists, print -1. The expected solution uses a sliding window and frequency counts.`,
+    difficulty: 'hard',
+    topic: 'Strings',
+    inputFormat: 'First line: string S. Second line: string T. Both strings contain no whitespace.',
+    outputFormat: 'Print the shortest valid window, or -1 if no such window exists.',
+    constraints: '1 ≤ |S|, |T| ≤ 200000; S and T contain English letters (A-Z, a-z).',
+    sampleInput: `ADOBECODEBANC\nABC`,
+    sampleOutput: 'BANC',
+    explanation: 'Expand the right edge until all required character frequencies are covered, then move the left edge right while the window remains valid. Track the shortest valid window seen.',
+    testCases: [
+      { input: 'ADOBECODEBANC\nABC', expectedOutput: 'BANC', description: 'Standard example' },
+      { input: 'a\na', expectedOutput: 'a', description: 'Exact single-character match' },
+      { input: 'a\naa', expectedOutput: '-1', description: 'Required duplicate is missing' },
+      { input: 'aaab\nab', expectedOutput: 'ab', description: 'Smallest matching suffix' },
+    ],
+    hiddenTestCases: [],
+    starterCode: {
+      python: `def solve():\n    s = input().strip()\n    t = input().strip()\n    # TODO: Use a sliding window with character frequencies.\n    print(answer)\n\nif __name__ == "__main__":\n    solve()`,
+      c: `#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    char s[200005], t[200005];\n    scanf("%200000s", s);\n    scanf("%200000s", t);\n    // TODO: Use a sliding window and frequency arrays.\n    printf("%s\\n", answer);\n    return 0;\n}`
+    },
+  },
+
 ];
 
 export function getProblemById(id: string): Problem | undefined {
