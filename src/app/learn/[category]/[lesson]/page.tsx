@@ -11,6 +11,7 @@ import { DEFAULT_CODE } from '@/lib/languages';
 import type { LanguageId } from '@/lib/languages';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { saveLessonProgress } from '@/lib/supabase/actions';
+import { learnPracticeExercises, LEARN_PRACTICE_EXERCISE_KEYS } from '@/lib/learn/practice-exercises';
 
 interface LessonContent {
   id: string;
@@ -617,6 +618,14 @@ const additionalLessonContents: Record<string, LessonContent> = {
   },
 };
 
+type PracticeTestCase = { input: string; expectedOutput: string; description: string };
+type PracticeVerificationResult = { input: string; expected: string; actual: string; passed: boolean; status: string };
+
+// Learn verification is intentionally local to the lesson exercise: it never writes Arena or lesson progress.
+type PracticeVerificationResult = { input: string; expected: string; actual: string; passed: boolean; status: string };
+
+;
+
 export default function LessonPage() {
   const params = useParams();
   const category = params.category as string;
@@ -628,21 +637,33 @@ export default function LessonPage() {
   const [error, setError] = useState<string | undefined>();
   const [running, setRunning] = useState(false);
   const [activeTab, setActiveTab] = useState<'learn' | 'practice' | 'chat'>('learn');
+  const [activePracticeIndex, setActivePracticeIndex] = useState<number | null>(null);
+  const [verificationResults, setVerificationResults] = useState<PracticeVerificationResult[] | null>(null);
 
   const { setMode, addMessage, completeLesson, progress } = useYaarStore();
   const { user } = useAuth();
 
   const lessonKey = `${category}-${lessonId}`;
   const lesson = lessonContents[lessonKey] ?? lessonContents[lessonId] ?? additionalLessonContents[lessonKey];
+  const selectedPracticeKey = activePracticeIndex === null ? null : `${lessonKey}:${activePracticeIndex}`;
+  const selectedPracticeConfig = selectedPracticeKey ? learnPracticeExercises[selectedPracticeKey] : undefined;
+  const selectedPractice = activePracticeIndex === null ? null : lesson?.practiceProblems[activePracticeIndex] ?? null;
+  const selectedPracticeHasVerifier = Boolean(selectedPracticeKey && LEARN_PRACTICE_EXERCISE_KEYS.includes(selectedPracticeKey));
 
   useEffect(() => {
     setLanguage(category === 'web' ? 'javascript' : 'python');
   }, [category]);
 
   useEffect(() => {
-    const starterCode = lesson?.starterCode[language] || '';
+    const starterCode = selectedPracticeConfig?.starterCode[language] || selectedPractice?.starterCode[language] || lesson?.starterCode[language] || '';
     setCode(starterCode);
-  }, [language, lesson]);
+    setVerificationResults(null);
+  }, [activePracticeIndex, language, lesson, selectedPractice, selectedPracticeConfig]);
+
+  useEffect(() => {
+    setActivePracticeIndex(null);
+    setVerificationResults(null);
+  }, [lessonKey]);
 
   const handleMarkComplete = useCallback(async () => {
     const codeSubmissions = progress[lessonKey]?.codeSubmissions || [];
@@ -662,15 +683,42 @@ export default function LessonPage() {
     setRunning(true);
     setOutput('');
     setError('');
+    setVerificationResults(null);
 
     try {
+      if (selectedPracticeKey && selectedPracticeHasVerifier) {
+        const response = await fetch('/api/learn/verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code, language, exerciseId: selectedPracticeKey }),
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || data.compileError || 'Practice verification failed.');
+        if (data.compileError) {
+          setError(`${data.verdict || 'Compilation Error'}: ${data.compileError}`);
+          setVerificationResults([]);
+          return;
+        }
+        if (!Array.isArray(data.results) || data.results.length !== 3 || data.total !== 3) {
+          throw new Error(data.error || 'The verifier returned incomplete results. No result was recorded.');
+        }
+        setVerificationResults(data.results);
+        const passed = data.results.filter((test: PracticeVerificationResult) => test.passed === true).length;
+        if (data.verdict === 'Accepted' && passed === 3) {
+          setOutput('All 3 practice test cases passed.');
+        } else {
+          setError(`${data.verdict || 'Wrong Answer'}: ${passed}/3 practice test cases passed.`);
+        }
+        return;
+      }
+
       const response = await fetch('/api/execute', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ code, language }),
       });
-
       const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Execution failed.');
       if (data.output) setOutput(data.output);
       if (data.error) setError(data.error);
     } catch (err) {
@@ -678,20 +726,24 @@ export default function LessonPage() {
     } finally {
       setRunning(false);
     }
-  }, [code, language, running]);
+  }, [code, language, running, selectedPracticeKey, selectedPracticeHasVerifier]);
 
   const handleFormat = useCallback(() => {
     // Monaco auto-formats on Shift+Alt+F
   }, []);
 
   const handleClear = useCallback(() => {
-    const starterCode = lesson?.starterCode[language] || DEFAULT_CODE[language] || '';
+    const starterCode = selectedPracticeConfig?.starterCode[language] || selectedPractice?.starterCode[language] || lesson?.starterCode[language] || DEFAULT_CODE[language] || '';
     setCode(starterCode);
     setOutput(undefined);
     setError(undefined);
-  }, [language, lesson]);
+    setVerificationResults(null);
+  }, [language, lesson, selectedPractice, selectedPracticeConfig]);
 
   const handleLanguageChange = useCallback((newLang: LanguageId) => {
+    setVerificationResults(null);
+    setOutput(undefined);
+    setError(undefined);
     setLanguage(newLang);
   }, []);
 
@@ -791,7 +843,11 @@ export default function LessonPage() {
                       <p className="text-sm text-muted-foreground mb-2">{problem.description}</p>
                       <button
                         onClick={() => {
-                          const starter = problem.starterCode[language] || '';
+                          const starter = learnPracticeExercises[`${lessonKey}:${index}`]?.starterCode[language] || problem.starterCode[language] || '';
+                          setActivePracticeIndex(index);
+                          setVerificationResults(null);
+                          setOutput(undefined);
+                          setError(undefined);
                           setCode(starter);
                           setActiveTab('practice');
                         }}
@@ -915,7 +971,11 @@ export default function LessonPage() {
                             <p className="text-sm text-muted-foreground mb-2">{problem.description}</p>
                             <button
                               onClick={() => {
-                                setCode(problem.starterCode[language] || '');
+                                setActivePracticeIndex(index);
+                                setVerificationResults(null);
+                                setOutput(undefined);
+                                setError(undefined);
+                                setCode(learnPracticeExercises[`${lessonKey}:${index}`]?.starterCode[language] || problem.starterCode[language] || '');
                                 setActiveTab('practice');
                               }}
                               className="text-sm text-primary hover:underline"
@@ -955,8 +1015,49 @@ export default function LessonPage() {
                     />
                   </div>
 
-                  {/* Output Panel */}
-                  <OutputPanel output={output} error={error} className="border-t h-48 flex-shrink-0" />
+                  {/* Practice verifier results are display-only and never update progress. */}
+                  {selectedPractice && (
+                    <div className="border-t bg-card px-4 py-3 flex-shrink-0">
+                      <div className="flex items-center justify-between gap-3 mb-2">
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold truncate">{selectedPractice.title}</p>
+                          <p className="text-xs text-muted-foreground">Three practice checks · Results are not saved to Arena progress</p>
+                          {selectedPracticeKey && learnPracticeExercises[selectedPracticeKey] && (
+                            <p className="mt-1 text-xs text-muted-foreground">{learnPracticeExercises[selectedPracticeKey].instructions}</p>
+                          )}
+                        </div>
+                        {verificationResults && (
+                          <span className={cn(
+                            'shrink-0 rounded px-2 py-1 text-xs font-medium',
+                            verificationResults.length === 3 && verificationResults.every((test) => test.passed)
+                              ? 'bg-green-500/15 text-green-500'
+                              : 'bg-red-500/15 text-red-400'
+                          )}>
+                            {verificationResults.filter((test) => test.passed).length}/3 passed
+                          </span>
+                        )}
+                      </div>
+                      {verificationResults && verificationResults.length > 0 && (
+                        <div className="max-h-40 overflow-y-auto space-y-2">
+                          {verificationResults.map((test, index) => (
+                            <div key={index} className="rounded border bg-background p-2 text-xs font-mono">
+                              <div className="flex items-center justify-between mb-1">
+                                <span className="text-muted-foreground">Test {index + 1}</span>
+                                <span className={test.passed ? 'text-green-500' : 'text-red-400'}>{test.passed ? 'Passed' : test.status}</span>
+                              </div>
+                              <p><span className="text-muted-foreground">Input: </span>{test.input || '(empty)'}</p>
+                              <p><span className="text-muted-foreground">Expected: </span>{test.expected || '(empty)'}</p>
+                              <p><span className="text-muted-foreground">Actual: </span>{test.actual || '(empty)'}</p>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      <OutputPanel output={output} error={error} className="mt-2 border-t h-20 flex-shrink-0" />
+                    </div>
+                  )}
+                  {!selectedPractice && (
+                    <OutputPanel output={output} error={error} className="border-t h-48 flex-shrink-0" />
+                  )}
                 </div>
               </div>
             )}

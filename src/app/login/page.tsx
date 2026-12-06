@@ -15,6 +15,7 @@ function LoginPageContent() {
     signInWithGoogle,
     signInWithEmail,
     signUpWithEmail,
+    resendSignupConfirmation,
     resetPassword,
     updatePassword,
     loading: authLoading
@@ -40,6 +41,7 @@ function LoginPageContent() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const [pendingConfirmation, setPendingConfirmation] = useState(false);
 
   // Handle URL-based mode changes (e.g., from email links)
   React.useEffect(() => {
@@ -111,7 +113,14 @@ function LoginPageContent() {
       router.refresh();
     } catch (err: any) {
       console.error('Email sign in error:', err);
-      setError(err.message || 'Invalid email or password');
+      const errorCode = String(err?.code || '').toLowerCase();
+      const errorMessage = String(err?.message || 'Invalid email or password');
+      if (errorCode === 'email_not_confirmed' || /email not confirmed/i.test(errorMessage)) {
+        setPendingConfirmation(true);
+        setError('Your email address has not been confirmed yet. Request a new confirmation link below.');
+      } else {
+        setError(errorMessage);
+      }
       setLoading(false);
     }
   };
@@ -143,16 +152,42 @@ function LoginPageContent() {
 
     setLoading(true);
     try {
-      await signUpWithEmail(email, password);
-      setSuccess('Account created! Please check your email to confirm your account, then sign in.');
-      setMode('login');
-      setEmail('');
+      const result = await signUpWithEmail(email, password);
       setPassword('');
       setConfirmPassword('');
+      setMode('login');
+      if (result.needsEmailConfirmation) {
+        setPendingConfirmation(true);
+        setSuccess('Your signup was accepted, but your email must be confirmed before you can sign in. Check your inbox and spam folder. You can request another confirmation link below.');
+      } else {
+        setPendingConfirmation(false);
+        setSuccess('Your account is ready. Redirecting you to Learn...');
+        router.push('/learn');
+        router.refresh();
+      }
       setLoading(false);
     } catch (err: any) {
       console.error('Registration error:', err);
       setError(err.message || 'Failed to create account. Please try again.');
+      setLoading(false);
+    }
+  };
+
+  const handleResendConfirmation = async () => {
+    if (!email || !validateEmail(email)) {
+      setError('Enter the email address you used to create your account.');
+      return;
+    }
+
+    clearMessages();
+    setLoading(true);
+    try {
+      await resendSignupConfirmation(email);
+      setSuccess('A new confirmation email has been requested. Check your inbox and spam folder. If it still does not arrive, the site administrator must configure the Supabase email provider.');
+    } catch (err: any) {
+      console.error('Resend confirmation error:', err);
+      setError(err?.message || 'Could not resend the confirmation email. Check the Supabase email provider configuration.');
+    } finally {
       setLoading(false);
     }
   };
@@ -235,7 +270,7 @@ function LoginPageContent() {
                 id="email"
                 type="email"
                 value={email}
-                onChange={(e) => { setEmail(e.target.value); clearMessages(); }}
+                onChange={(e) => { setEmail(e.target.value); setPendingConfirmation(false); clearMessages(); }}
                 className={cn(
                   'w-full px-4 py-3 rounded-lg border bg-background',
                   'focus-visible-ring text-foreground placeholder:text-muted-foreground/60',
@@ -325,7 +360,7 @@ function LoginPageContent() {
                 id="reg-email"
                 type="email"
                 value={email}
-                onChange={(e) => { setEmail(e.target.value); clearMessages(); }}
+                onChange={(e) => { setEmail(e.target.value); setPendingConfirmation(false); clearMessages(); }}
                 className={cn(
                   'w-full px-4 py-3 rounded-lg border bg-background',
                   'focus-visible-ring text-foreground placeholder:text-muted-foreground/60',
@@ -454,7 +489,7 @@ function LoginPageContent() {
                 id="forgot-email"
                 type="email"
                 value={email}
-                onChange={(e) => { setEmail(e.target.value); clearMessages(); }}
+                onChange={(e) => { setEmail(e.target.value); setPendingConfirmation(false); clearMessages(); }}
                 className={cn(
                   'w-full px-4 py-3 rounded-lg border bg-background',
                   'focus-visible-ring text-foreground placeholder:text-muted-foreground/60',
@@ -693,6 +728,22 @@ function LoginPageContent() {
           )}
 
           {renderForm()}
+
+          {pendingConfirmation && mode === 'login' && (
+            <div className="mt-4 rounded-lg border border-amber-500/30 bg-amber-500/10 p-4">
+              <p className="text-sm text-amber-200 mb-3">
+                Confirmation is still pending for {email || 'your email address'}. The same address must be used below.
+              </p>
+              <button
+                type="button"
+                onClick={handleResendConfirmation}
+                disabled={loading || authLoading || !email}
+                className="w-full rounded-lg border border-amber-400/40 px-4 py-2 text-sm font-medium text-amber-100 hover:bg-amber-500/10 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Resend confirmation email
+              </button>
+            </div>
+          )}
 
           {content.switchText && (
             <div className="mt-6 text-center">

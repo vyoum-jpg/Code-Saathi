@@ -197,7 +197,8 @@ async function runTestsWithOnlineCompiler(
       hidden: tc.hidden || false,
       weight: 1,
     })),
-    checker: 'trim',
+    // Ignore insignificant whitespace while still comparing the full token sequence.
+    checker: 'tokens',
     scoring: 'all_or_nothing',
     time_limit: 30,
     memory_limit: 256,
@@ -267,10 +268,12 @@ async function runTestsWithOnlineCompiler(
       };
     });
 
+    const overallVerdict = typeof result.verdict === 'string' ? result.verdict.toLowerCase() : 'unknown';
     const allPassed = results.length === testCases.length &&
-      result.verdict === 'accepted' &&
-      result.passed === testCases.length &&
-      results.every((test) => test.passed);
+      result.total === testCases.length &&
+      Number(result.passed) === testCases.length &&
+      overallVerdict === 'accepted' &&
+      results.every((test) => test.passed && test.status === 'accepted');
     const hasCompileError = results.some((test) => test.status === 'compilation_error');
     const hasExecutionError = results.some((test) => [
       'runtime_error', 'time_limit_exceeded', 'memory_limit_exceeded',
@@ -352,14 +355,20 @@ export async function POST(request: NextRequest) {
 
       if (compileError) {
         return NextResponse.json({
-          results: [],
-          verdict: 'Compilation Error',
+          results,
+          verdict,
           compileError,
           total: testCases.length,
+          passed: results.filter((result) => result.passed).length,
         });
       }
 
-      return NextResponse.json({ results, verdict, total: testCases.length, passed: results.filter((result) => result.passed).length });
+      return NextResponse.json({
+        results,
+        verdict,
+        total: testCases.length,
+        passed: results.filter((result) => result.passed).length,
+      });
     }
 
     // Single execution (for Run) - use sample input
