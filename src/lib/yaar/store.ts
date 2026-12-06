@@ -29,9 +29,12 @@ interface YaarStore extends YaarState {
   progress: Record<string, UserProgress>;
   setLessons: (lessons: Lesson[]) => void;
   updateProgress: (lessonId: string, progress: Partial<UserProgress>) => void;
-  completeLesson: (lessonId: string) => void;
+  completeLesson: (lessonId: string, userId: string) => void;
   replaceLessonProgress: (progress: Record<string, UserProgress>) => void;
   clearUserProgress: () => void;
+  progressSyncStatus: 'idle' | 'loading' | 'ready' | 'error';
+  progressSyncError: string | null;
+  setProgressSyncStatus: (status: 'idle' | 'loading' | 'ready' | 'error', error?: string | null) => void;
 
   // Arena progress
   arenaProgress: Record<string, ArenaProblemProgress>;
@@ -104,6 +107,8 @@ export const useYaarStore = create<YaarStore>()(
       error: null,
       lessons: [],
       progress: {},
+      progressSyncStatus: 'idle',
+      progressSyncError: null,
       arenaProgress: {},
       arenaStats: emptyArenaStats(),
       sidebarOpen: false,
@@ -182,12 +187,12 @@ export const useYaarStore = create<YaarStore>()(
         }));
       },
 
-      completeLesson: (lessonId) => {
+      completeLesson: (lessonId, userId) => {
         set((state) => ({
           progress: {
             ...state.progress,
             [lessonId]: {
-              userId: 'local',
+              userId,
               lessonId,
               completed: true,
               completedAt: new Date(),
@@ -199,7 +204,9 @@ export const useYaarStore = create<YaarStore>()(
 
       replaceLessonProgress: (progress) => set({ progress }),
 
-      clearUserProgress: () => set({ progress: {}, arenaProgress: {}, arenaStats: emptyArenaStats() }),
+      setProgressSyncStatus: (status, error = null) => set({ progressSyncStatus: status, progressSyncError: error }),
+
+      clearUserProgress: () => set({ progress: {}, arenaProgress: {}, arenaStats: emptyArenaStats(), progressSyncStatus: 'idle', progressSyncError: null }),
 
       // Arena progress
       recordArenaAttempt: (problemId, language, passed, output, error, code) => {

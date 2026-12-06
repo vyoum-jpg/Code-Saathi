@@ -10,7 +10,7 @@ import { useYaarStore } from '@/lib/yaar/store';
 import { DEFAULT_CODE } from '@/lib/languages';
 import type { LanguageId } from '@/lib/languages';
 import { useAuth } from '@/lib/auth/AuthContext';
-import { saveLessonProgress } from '@/lib/supabase/actions';
+import { getSupabaseClient } from '@/lib/supabase/client';
 import { learnPracticeExercises, LEARN_PRACTICE_EXERCISE_KEYS } from '@/lib/learn/practice-exercises';
 
 interface LessonContent {
@@ -648,7 +648,11 @@ export default function LessonPage() {
   const [useCustomInput, setUseCustomInput] = useState(true);
 
   const { setMode, addMessage, completeLesson, progress } = useYaarStore();
-  const { user } = useAuth();
+  const progressSyncStatus = useYaarStore((state) => state.progressSyncStatus);
+  const progressSyncError = useYaarStore((state) => state.progressSyncError);
+  const { user, loading: authLoading } = useAuth();
+  const [savingCompletion, setSavingCompletion] = useState(false);
+  const [completionError, setCompletionError] = useState<string | null>(null);
 
   const lessonKey = `${category}-${lessonId}`;
   const lesson = lessonContents[lessonKey] ?? lessonContents[lessonId] ?? additionalLessonContents[lessonKey];
@@ -676,13 +680,52 @@ export default function LessonPage() {
   }, [lessonKey, lesson?.practiceProblems.length]);
 
   const handleMarkComplete = useCallback(async () => {
-    const codeSubmissions = progress[lessonKey]?.codeSubmissions || [];
-    completeLesson(lessonKey);
-    if (user) {
-      const result = await saveLessonProgress(lessonKey, true, 0, codeSubmissions);
-      if (result.error) console.error('Could not save lesson progress:', result.error);
+    if (savingCompletion || progress[lessonKey]?.completed) return;
+    setCompletionError(null);
+
+    if (authLoading) return;
+    if (!user) {
+      setCompletionError('Sign in to save your lesson completion.');
+      return;
     }
-  }, [completeLesson, lessonKey, progress, user]);
+
+    setSavingCompletion(true);
+    try {
+      const supabase = getSupabaseClient();
+      const { data: { user: sessionUser }, error: sessionError } = await supabase.auth.getUser();
+      if (sessionError) throw new Error(sessionError.message);
+      if (!sessionUser || sessionUser.id !== user.id) {
+        throw new Error('Your sign-in session could not be verified. Please sign in again.');
+      }
+
+      // Save first; only show the lesson as completed after Supabase confirms the row.
+      const { data: savedRow, error: saveError } = await supabase
+        .from('user_lesson_progress')
+        .upsert({
+          user_id: sessionUser.id,
+          lesson_id: lessonKey,
+          completed: true,
+          xp_earned: 0,
+          completed_at: new Date().toISOString(),
+          code_submissions: progress[lessonKey]?.codeSubmissions || [],
+        }, { onConflict: 'user_id,lesson_id' })
+        .select('lesson_id, completed, completed_at')
+        .single();
+
+      if (saveError) throw new Error(saveError.message);
+      if (!savedRow || savedRow.lesson_id !== lessonKey || savedRow.completed !== true) {
+        throw new Error('Supabase did not confirm the lesson completion. Please try again.');
+      }
+
+      completeLesson(lessonKey, sessionUser.id);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Unknown error';
+      console.error('Could not save lesson progress:', err);
+      setCompletionError(`Could not save completion: ${message}`);
+    } finally {
+      setSavingCompletion(false);
+    }
+  }, [authLoading, completeLesson, lessonKey, progress, savingCompletion, user]);
 
   const handleCodeChange = useCallback((newCode: string) => {
     setCode(newCode);
@@ -804,16 +847,21 @@ export default function LessonPage() {
               <button
                 type="button"
                 onClick={handleMarkComplete}
-                disabled={Boolean(progress[lessonKey]?.completed)}
+                disabled={authLoading || savingCompletion || progressSyncStatus === 'loading' || Boolean(progress[lessonKey]?.completed)}
                 className={cn(
                   'px-3 py-1.5 rounded-lg text-sm font-medium border transition-colors',
                   progress[lessonKey]?.completed
                     ? 'bg-green-500/10 text-green-600 border-green-500/30 cursor-default'
-                    : 'bg-primary text-primary-foreground border-primary hover:bg-primary/90'
+                    : 'bg-primary text-primary-foreground border-primary hover:bg-primary/90 disabled:opacity-60 disabled:cursor-wait'
                 )}
               >
-                {progress[lessonKey]?.completed ? 'Completed' : 'Mark complete'}
+                {progress[lessonKey]?.completed ? 'Completed' : savingCompletion ? 'Saving...' : progressSyncStatus === 'loading' ? 'Loading progress...' : 'Mark complete'}
               </button>
+              {(completionError || (progressSyncStatus === 'error' && user && !progress[lessonKey]?.completed && progressSyncError?.includes('Lesson progress:'))) && (
+                <p role="alert" className="max-w-xs text-right text-xs text-red-400">
+                  {completionError || `Saved progress could not be loaded: ${progressSyncError}`}
+                </p>
+              )}
               <span className={cn(
                 'px-2 py-0.5 rounded text-xs font-medium border',
                 lesson.difficulty === 'Beginner' && 'bg-green-500/20 text-green-400 border-green-500/30',
@@ -1024,7 +1072,7 @@ export default function LessonPage() {
                   language={language}
                   onLanguageChange={handleLanguageChange}
                   onRun={handleRun}
-                  runLabel={selectedPracticeHasVerifier ? 'Check 3 Tests' : 'Run'}
+                  runLabel={selectedPracticeHasVerifier ? 'Check' : 'Run'}
                   showCustomInputPanel={false}
                   onFormat={handleFormat}
                   onClear={handleClear}
@@ -1066,7 +1114,7 @@ export default function LessonPage() {
                         )}
                       </div>
                       {!verificationResults && (
-                        <p className="mb-2 text-xs text-muted-foreground">Click Check 3 Tests to run this exercise against three independent inputs.</p>
+                        <p className="mb-2 text-xs text-muted-foreground">Click Check to run this exercise against its practice tests.</p>
                       )}
                       {verificationResults && verificationResults.length > 0 && (
                         <div className="max-h-40 overflow-y-auto space-y-2">

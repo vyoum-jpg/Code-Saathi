@@ -165,11 +165,8 @@ async function runTestsWithOnlineCompiler(
   testCases: Array<{ input: string; expectedOutput: string; hidden?: boolean }>
 ): Promise<{
   results: Array<{
-    input: string;
-    expected: string;
-    actual: string;
+    caseNumber: number;
     passed: boolean;
-    hidden: boolean;
     time?: number;
     memory?: number;
     status?: string;
@@ -240,19 +237,17 @@ async function runTestsWithOnlineCompiler(
 
     // Always return exactly three rows, including explicit not-run rows when the
     // upstream judge is incomplete. A missing/skipped test can never be Accepted.
-    const results = testCases.map((testCase, index) => {
+    const results = testCases.map((_, index) => {
       const test = rawTests[index];
       const status = typeof test?.verdict === 'string'
         ? test.verdict.toLowerCase()
         : result.compile_error || result.verdict?.toLowerCase() === 'compilation_error'
           ? 'compilation_error'
           : 'not_run';
+      // Never send Arena test inputs, expected outputs, or program output to the client.
       return {
-        input: testCase.input,
-        expected: testCase.expectedOutput,
-        actual: test?.output || test?.error || (status === 'compilation_error' ? result.compile_error || '' : ''),
+        caseNumber: index + 1,
         passed: status === 'accepted',
-        hidden: false,
         time: toFiniteNumber(test?.time),
         memory: toFiniteNumber(test?.memory),
         status,

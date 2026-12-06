@@ -28,11 +28,8 @@ function ProblemWorkspace({ problem }: ProblemWorkspaceProps) {
   const [submitting, setSubmitting] = useState(false);
   const [activeTab, setActiveTab] = useState<'description' | 'test-results' | 'chat'>('description');
   const [testResults, setTestResults] = useState<Array<{
-    input: string;
-    expected: string;
-    actual: string;
+    caseNumber: number;
     passed: boolean;
-    hidden: boolean;
     status?: string;
   }> | null>(null);
   const [lastRunTime, setLastRunTime] = useState<number | null>(null);
@@ -128,7 +125,7 @@ function ProblemWorkspace({ problem }: ProblemWorkspaceProps) {
 
       const failedCount = results.filter((result: any) => result.passed !== true).length;
       const verdict = allPassed ? 'Accepted' : (data.verdict || 'Wrong Answer');
-      const outputText = results.find((result: any) => !result.hidden)?.actual || '';
+      const outputText = allPassed ? 'All three test cases passed.' : `${failedCount} of 3 test cases failed.`;
       const errorText = failedCount > 0 ? `${failedCount} test case(s) failed.` : '';
 
       // Persist progress under the authenticated Supabase user. Guest attempts
@@ -347,7 +344,7 @@ function ProblemWorkspace({ problem }: ProblemWorkspaceProps) {
             onLanguageChange={handleLanguageChange}
             onRun={handleRun}
             onSubmit={handleSubmit}
-            submitLabel="Submit · 3 Tests"
+            submitLabel="Submit"
             onFormat={handleFormat}
             onClear={handleClear}
             onLoadTemplate={() => setCode(starterCodeTemplate)}
@@ -426,9 +423,9 @@ function ProblemWorkspace({ problem }: ProblemWorkspaceProps) {
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                       </svg>
                       <p className="text-lg">No test results yet</p>
-                      <p className="text-sm mt-1">Submit your solution to run exactly 3 test cases.</p>
+                      <p className="text-sm mt-1">Submit your solution to see the test results.</p>
                       <button type="button" onClick={handleSubmit} disabled={submitting || running} className="mt-4 rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50">
-                        {submitting ? 'Checking 3 tests…' : 'Run 3 test cases'}
+                        {submitting ? 'Submitting…' : 'Submit'}
                       </button>
                     </div>
                   ) : (
@@ -436,49 +433,16 @@ function ProblemWorkspace({ problem }: ProblemWorkspaceProps) {
                       {error && <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400">{error}</div>}
                       {testResults.map((result, index) => (
                         <div
-                          key={index}
+                          key={result.caseNumber || index}
                           className={cn(
-                            'p-4 rounded-lg border font-mono text-sm',
+                            'flex items-center justify-between rounded-lg border px-4 py-3 text-sm font-medium',
                             result.passed
-                              ? 'bg-green-500/10 border-green-500/30'
-                              : 'bg-red-500/10 border-red-500/30'
+                              ? 'bg-green-500/10 border-green-500/30 text-green-400'
+                              : 'bg-red-500/10 border-red-500/30 text-red-400'
                           )}
                         >
-                          <div className="flex items-center justify-between mb-2">
-                            <span className={cn(
-                              'px-2 py-0.5 rounded text-xs font-medium',
-                              result.passed
-                                ? 'bg-green-500/20 text-green-400'
-                                : 'bg-red-500/20 text-red-400'
-                            )}>
-                              {result.passed ? '✅ Passed' : `❌ ${result.status || 'Failed'}`}
-                            </span>
-                            {result.hidden && (
-                              <span className="px-2 py-0.5 rounded text-xs font-medium bg-purple-500/20 text-purple-400">
-                                Hidden
-                              </span>
-                            )}
-                          </div>
-                          {result.hidden ? (
-                            <p className="text-xs text-muted-foreground">
-                              Hidden test details are withheld. The verdict above shows whether your solution passed.
-                            </p>
-                          ) : (
-                            <div className="grid gap-2 text-xs">
-                              <div>
-                                <span className="text-muted-foreground">Input:</span>
-                                <pre className="whitespace-pre-wrap break-words mt-1">{result.input}</pre>
-                              </div>
-                              <div>
-                                <span className="text-muted-foreground">Expected:</span>
-                                <pre className="whitespace-pre-wrap break-words mt-1 text-green-400">{result.expected}</pre>
-                              </div>
-                              <div>
-                                <span className="text-muted-foreground">Actual:</span>
-                                <pre className="whitespace-pre-wrap break-words mt-1">{result.actual}</pre>
-                              </div>
-                            </div>
-                          )}
+                          <span>Test Case {result.caseNumber || index + 1}</span>
+                          <span>{result.passed ? 'Passed' : 'Failed'}</span>
                         </div>
                       ))}
 
