@@ -180,7 +180,7 @@ width = float(input("Width: "))
       },
     ],
   },
-  'python-control-flow': {
+  'control-flow': {
     id: 'control-flow',
     title: 'Control Flow',
     description: 'If/else, loops, conditionals',
@@ -261,7 +261,7 @@ int main() {
       },
     ],
   },
-  'python-functions': {
+  'functions': {
     id: 'functions',
     title: 'Functions',
     description: 'Defining, calling, parameters, return',
@@ -308,7 +308,7 @@ print(is_even(7))            # Should print False`,
     concepts: ['Function Definition', 'Parameters', 'Return Values', 'Default Parameters', 'Scope'],
     practiceProblems: [],
   },
-  'python-data-structures': {
+  'data-structures': {
     id: 'data-structures',
     title: 'Data Structures',
     description: 'Lists, tuples, dicts, sets',
@@ -391,7 +391,7 @@ print(word_frequency("hello world hello"))  # {"hello": 2, "world": 1}`,
       },
     ],
   },
-  'python-oop': {
+  'oop': {
     id: 'oop',
     title: 'OOP in Python',
     description: 'Classes, inheritance, magic methods',

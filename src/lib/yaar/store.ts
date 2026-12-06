@@ -28,7 +28,7 @@ interface YaarStore extends YaarState {
   progress: Record<string, UserProgress>;
   setLessons: (lessons: Lesson[]) => void;
   updateProgress: (lessonId: string, progress: Partial<UserProgress>) => void;
-  completeLesson: (lessonId: string, xp: number) => void;
+  completeLesson: (lessonId: string) => void;
 
   // Arena progress
   arenaProgress: Record<string, ArenaProblemProgress>;
@@ -147,7 +147,7 @@ export const useYaarStore = create<YaarStore>()(
         }));
       },
 
-      completeLesson: (lessonId, xp) => {
+      completeLesson: (lessonId) => {
         set((state) => ({
           progress: {
             ...state.progress,
@@ -155,7 +155,6 @@ export const useYaarStore = create<YaarStore>()(
               userId: 'local',
               lessonId,
               completed: true,
-              xpEarned: xp,
               completedAt: new Date(),
               codeSubmissions: state.progress[lessonId]?.codeSubmissions || [],
             },

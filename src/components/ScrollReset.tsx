@@ -1,25 +1,29 @@
 'use client';
 
-import { useEffect } from 'react';
-import { usePathname } from 'next/navigation';
+import { useEffect, useRef } from 'react';
+import { usePathname, useSearchParams } from 'next/navigation';
 
 export function ScrollReset() {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const isInitialMount = useRef(true);
 
   useEffect(() => {
-    // Reset scroll position to top on every route change
+    // Skip scroll reset on initial mount
+    if (isInitialMount.current) {
+      isInitialMount.current = false;
+      return;
+    }
+
+    // Reset scroll position to top on route change (but not initial mount)
     window.scrollTo(0, 0);
-  }, [pathname]);
+  }, [pathname, searchParams]);
 
-  // Also reset on initial load and refresh
+  // Disable browser's automatic scroll restoration on mount
   useEffect(() => {
-    // Disable browser's automatic scroll restoration
     if ('scrollRestoration' in history) {
       history.scrollRestoration = 'manual';
     }
-
-    // Force scroll to top on mount
-    window.scrollTo(0, 0);
   }, []);
 
   return null;

@@ -11,11 +11,11 @@ const categories = [
     icon: '🐍',
     color: 'from-blue-500 to-blue-600',
     lessons: [
-      { id: 'python-basics', title: 'Python Basics', desc: 'Variables, types, print, input', difficulty: 'Beginner', xp: 50 },
-      { id: 'python-control-flow', title: 'Control Flow', desc: 'If/else, loops, conditionals', difficulty: 'Beginner', xp: 75 },
-      { id: 'python-functions', title: 'Functions', desc: 'Defining, calling, parameters, return', difficulty: 'Beginner', xp: 100 },
-      { id: 'python-data-structures', title: 'Data Structures', desc: 'Lists, tuples, dicts, sets', difficulty: 'Intermediate', xp: 150 },
-      { id: 'python-oop', title: 'OOP in Python', desc: 'Classes, inheritance, magic methods', difficulty: 'Intermediate', xp: 200 },
+      { id: 'basics', title: 'Python Basics', desc: 'Variables, types, print, input', difficulty: 'Beginner' },
+      { id: 'control-flow', title: 'Control Flow', desc: 'If/else, loops, conditionals', difficulty: 'Beginner' },
+      { id: 'functions', title: 'Functions', desc: 'Defining, calling, parameters, return', difficulty: 'Beginner' },
+      { id: 'data-structures', title: 'Data Structures', desc: 'Lists, tuples, dicts, sets', difficulty: 'Intermediate' },
+      { id: 'oop', title: 'OOP in Python', desc: 'Classes, inheritance, magic methods', difficulty: 'Intermediate' },
     ],
   },
   {
@@ -24,12 +24,12 @@ const categories = [
     icon: '📊',
     color: 'from-green-500 to-green-600',
     lessons: [
-      { id: 'arrays', title: 'Arrays & Strings', desc: 'Traversal, sliding window, two pointers', difficulty: 'Beginner', xp: 100 },
-      { id: 'linked-lists', title: 'Linked Lists', desc: 'Singly, doubly, cycle detection', difficulty: 'Intermediate', xp: 150 },
-      { id: 'stacks-queues', title: 'Stacks & Queues', desc: 'Implementation, applications, monotonic stack', difficulty: 'Intermediate', xp: 150 },
-      { id: 'trees', title: 'Trees & BST', desc: 'Traversals, BST ops, heap', difficulty: 'Intermediate', xp: 200 },
-      { id: 'graphs', title: 'Graphs', desc: 'BFS, DFS, shortest path, MST', difficulty: 'Advanced', xp: 250 },
-      { id: 'dynamic-programming', title: 'Dynamic Programming', desc: 'Memoization, tabulation, patterns', difficulty: 'Advanced', xp: 300 },
+      { id: 'arrays', title: 'Arrays & Strings', desc: 'Traversal, sliding window, two pointers', difficulty: 'Beginner' },
+      { id: 'linked-lists', title: 'Linked Lists', desc: 'Singly, doubly, cycle detection', difficulty: 'Intermediate' },
+      { id: 'stacks-queues', title: 'Stacks & Queues', desc: 'Implementation, applications, monotonic stack', difficulty: 'Intermediate' },
+      { id: 'trees', title: 'Trees & BST', desc: 'Traversals, BST ops, heap', difficulty: 'Intermediate' },
+      { id: 'graphs', title: 'Graphs', desc: 'BFS, DFS, shortest path, MST', difficulty: 'Advanced' },
+      { id: 'dynamic-programming', title: 'Dynamic Programming', desc: 'Memoization, tabulation, patterns', difficulty: 'Advanced' },
     ],
   },
   {
@@ -38,10 +38,10 @@ const categories = [
     icon: '🌐',
     color: 'from-purple-500 to-purple-600',
     lessons: [
-      { id: 'html-css', title: 'HTML & CSS', desc: 'Semantic HTML, flexbox, grid, responsive', difficulty: 'Beginner', xp: 100 },
-      { id: 'javascript', title: 'JavaScript Fundamentals', desc: 'ES6+, DOM, events, async', difficulty: 'Beginner', xp: 150 },
-      { id: 'react', title: 'React', desc: 'Components, hooks, state, routing', difficulty: 'Intermediate', xp: 200 },
-      { id: 'nextjs', title: 'Next.js', desc: 'App router, SSR, API routes', difficulty: 'Intermediate', xp: 200 },
+      { id: 'html-css', title: 'HTML & CSS', desc: 'Semantic HTML, flexbox, grid, responsive', difficulty: 'Beginner' },
+      { id: 'javascript', title: 'JavaScript Fundamentals', desc: 'ES6+, DOM, events, async', difficulty: 'Beginner' },
+      { id: 'react', title: 'React', desc: 'Components, hooks, state, routing', difficulty: 'Intermediate' },
+      { id: 'nextjs', title: 'Next.js', desc: 'App router, SSR, API routes', difficulty: 'Intermediate' },
     ],
   },
   {
@@ -50,10 +50,10 @@ const categories = [
     icon: '🚀',
     color: 'from-orange-500 to-orange-600',
     lessons: [
-      { id: 'calculator', title: 'Build a Calculator', desc: 'Python GUI or Web calculator', difficulty: 'Beginner', xp: 200 },
-      { id: 'todo', title: 'Todo App', desc: 'Full-stack todo with CRUD', difficulty: 'Intermediate', xp: 300 },
-      { id: 'weather', title: 'Weather Dashboard', desc: 'API integration, charts, geolocation', difficulty: 'Intermediate', xp: 300 },
-      { id: 'chat-app', title: 'Real-time Chat', desc: 'WebSockets, rooms, auth', difficulty: 'Advanced', xp: 400 },
+      { id: 'calculator', title: 'Build a Calculator', desc: 'Python GUI or Web calculator', difficulty: 'Beginner' },
+      { id: 'todo', title: 'Todo App', desc: 'Full-stack todo with CRUD', difficulty: 'Intermediate' },
+      { id: 'weather', title: 'Weather Dashboard', desc: 'API integration, charts, geolocation', difficulty: 'Intermediate' },
+      { id: 'chat-app', title: 'Real-time Chat', desc: 'WebSockets, rooms, auth', difficulty: 'Advanced' },
     ],
   },
 ];
@@ -118,7 +118,7 @@ export default function LearnPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-8">
             <h2 className="text-3xl font-bold">{category.icon} {category.name} Lessons</h2>
-            <p className="text-muted-foreground mt-1">{category.lessons.length} lessons • Earn XP as you complete them</p>
+            <p className="text-muted-foreground mt-1">{category.lessons.length} lessons • Track your progress as you complete them</p>
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -139,7 +139,7 @@ export default function LearnPage() {
                 <h3 className="text-xl font-semibold mb-2 group-hover:text-primary transition-colors">{lesson.title}</h3>
                 <p className="text-muted-foreground mb-4">{lesson.desc}</p>
                 <div className="flex items-center justify-between pt-4 border-t">
-                  <span className="text-sm font-medium text-primary">+{lesson.xp} XP</span>
+                  <span className="text-sm font-medium text-primary">{lesson.difficulty}</span>
                   <span className="text-sm text-muted-foreground">Start Lesson →</span>
                 </div>
               </Link>

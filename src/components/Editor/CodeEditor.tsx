@@ -38,6 +38,17 @@ export function CodeEditor({
   }, []);
 
   const handleEditorDidMount = useCallback((editor: any, monaco: any) => {
+    // Prevent auto-focus on mount to avoid unwanted scroll
+    // Use setTimeout to ensure blur happens after Monaco's internal focus logic
+    setTimeout(() => {
+      editor.getDomNode().blur();
+    }, 0);
+
+    // Also blur if editor re-focuses itself later
+    const focusDisposable = editor.onDidFocusEditorWidget(() => {
+      editor.getDomNode().blur();
+    });
+
     // Set up selection change listener
     editor.onDidChangeCursorSelection((e: any) => {
       const selection = editor.getSelection();
@@ -77,6 +88,10 @@ export function CodeEditor({
       onCodeChange?.(code);
       setCodeContext((prev) => prev ? { ...prev, code } : null);
     });
+
+    return () => {
+      focusDisposable.dispose();
+    };
   }, [language, onCodeChange, onSelectionChange, setCodeContext]);
 
   const handleEditorWillUnmount = useCallback((editor: any) => {

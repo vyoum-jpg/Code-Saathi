@@ -42,7 +42,6 @@ export interface Lesson {
   description: string;
   difficulty: 'beginner' | 'intermediate' | 'advanced';
   category: string;
-  xpReward: number;
   content: string; // MDX content
   starterCode: Record<string, string>;
   solutionCode?: Record<string, string>;
@@ -60,7 +59,6 @@ export interface UserProgress {
   userId: string;
   lessonId: string;
   completed: boolean;
-  xpEarned: number;
   completedAt?: Date;
   codeSubmissions: CodeSubmission[];
 }

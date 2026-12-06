@@ -33,14 +33,23 @@ export function YaarChat({ className, compact = false }: YaarChatProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const recognitionRef = useRef<any | null>(null);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
+  const isInitialMountRef = useRef(true);
 
-  // Scroll to bottom on new messages (only when user is near bottom)
+  // Scroll to bottom on new messages (only when user is near bottom, not on initial mount)
   const scrollToBottom = useCallback(() => {
     const container = messagesContainerRef.current;
     if (!container) return;
 
     const { scrollTop, scrollHeight, clientHeight } = container;
-    const isNearBottom = scrollHeight - scrollTop - clientHeight < 100;
+    // Only auto-scroll if there's enough content to scroll AND user is near bottom
+    const hasScrollableContent = scrollHeight > clientHeight;
+    const isNearBottom = hasScrollableContent && (scrollHeight - scrollTop - clientHeight < 100);
+
+    // Don't auto-scroll on initial mount
+    if (isInitialMountRef.current) {
+      isInitialMountRef.current = false;
+      return;
+    }
 
     if (isNearBottom) {
       messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
