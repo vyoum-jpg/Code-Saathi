@@ -69,6 +69,7 @@ async function executeWithOnlineCompiler(
         'Authorization': `Bearer ${apiKey}`,
       },
       body: JSON.stringify(requestBody),
+      signal: AbortSignal.timeout(45000),
     });
 
     if (!response.ok) {
@@ -107,13 +108,20 @@ async function executeWithOnlineCompiler(
 
 export async function POST(request: NextRequest) {
   try {
-    const { code, language, input }: ExecuteRequest = await request.json();
+    const body = await request.json();
+    const code = typeof body?.code === 'string' ? body.code : '';
+    const language = typeof body?.language === 'string' ? body.language : '';
+    const input = typeof body?.input === 'string' ? body.input : '';
 
-    if (!code || !language) {
+    if (!code.trim() || !language) {
       return NextResponse.json(
         { error: 'Code and language are required' },
         { status: 400 }
       );
+    }
+
+    if (code.length > 50000 || input.length > 10000) {
+      return NextResponse.json({ error: 'Code or input exceeds the allowed size.' }, { status: 413 });
     }
 
     const result = await executeWithOnlineCompiler(code, language, input);

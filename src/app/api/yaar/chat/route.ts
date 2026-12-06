@@ -70,14 +70,42 @@ ${!codeContext.selectedText && codeContext.code ? `Full file:\n\`\`\`${codeConte
 
 export async function POST(request: NextRequest) {
   try {
-    const { message, mode, history, codeContext, hinglishLevel } = await request.json();
+    const body = await request.json();
+    const message = typeof body?.message === 'string' ? body.message.trim() : '';
+    const mode = body?.mode as YaarMode;
+    const validModes = Object.keys(MODE_PROMPTS);
 
-    if (!message || !mode) {
+    if (!message || !validModes.includes(mode)) {
       return NextResponse.json(
-        { error: 'Message and mode are required' },
+        { error: 'A non-empty message and valid chat mode are required' },
         { status: 400 }
       );
     }
+
+    if (message.length > 8000) {
+      return NextResponse.json({ error: 'Message is too long (maximum 8,000 characters).' }, { status: 413 });
+    }
+
+    const history: ChatMessage[] = Array.isArray(body.history)
+      ? body.history
+          .filter((item: any) => item && ['user', 'assistant'].includes(item.role) && typeof item.content === 'string')
+          .slice(-10)
+          .map((item: any) => ({ ...item, content: item.content.slice(0, 8000) }))
+      : [];
+
+    const rawContext = body.codeContext && typeof body.codeContext === 'object' ? body.codeContext : null;
+    const codeContext: CodeContext | null = rawContext
+      ? {
+          language: typeof rawContext.language === 'string' ? rawContext.language.slice(0, 40) : 'text',
+          fileName: typeof rawContext.fileName === 'string' ? rawContext.fileName.slice(0, 160) : undefined,
+          code: typeof rawContext.code === 'string' ? rawContext.code.slice(0, 15000) : undefined,
+          selectedText: typeof rawContext.selectedText === 'string' ? rawContext.selectedText.slice(0, 8000) : undefined,
+          errorMessage: typeof rawContext.errorMessage === 'string' ? rawContext.errorMessage.slice(0, 4000) : undefined,
+          cursorPosition: rawContext.cursorPosition,
+        }
+      : null;
+
+    const hinglishLevel = ['low', 'medium', 'high'].includes(body.hinglishLevel) ? body.hinglishLevel : 'medium';
 
     if (!GROQ_API_KEY) {
       return NextResponse.json(
@@ -101,6 +129,7 @@ export async function POST(request: NextRequest) {
         max_tokens: 2000,
         stream: false,
       }),
+      signal: AbortSignal.timeout(45000),
     });
 
     if (!response.ok) {
@@ -118,7 +147,7 @@ export async function POST(request: NextRequest) {
     }
 
     const data = await response.json();
-    const content = data.choices[0]?.message?.content;
+    const content = data.choices?.[0]?.message?.content;
 
     if (!content) {
       return NextResponse.json(

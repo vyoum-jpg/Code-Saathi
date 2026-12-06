@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_IN',
-    url: 'https://codesathi.vercel.app',
+    url: 'https://codesathi-alpha.vercel.app',
     title: 'Code Sathi — Learn to Code with Code Yaar',
     description: 'Learn programming with Code Yaar, your friendly AI tutor who explains code in natural Hinglish.',
     siteName: 'Code Sathi',

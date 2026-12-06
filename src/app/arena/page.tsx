@@ -12,18 +12,16 @@ export default function ArenaPage() {
   const [selectedTopic, setSelectedTopic] = useState<string>('all');
   const [sortBy, setSortBy] = useState<'title' | 'difficulty' | 'topic'>('title');
 
-  const { progress } = useYaarStore();
+  const { arenaProgress } = useYaarStore();
 
   // Get solved problem IDs from progress
   const solvedProblemIds = useMemo(() => {
-    const solved: string[] = [];
-    Object.entries(progress).forEach(([key, value]) => {
-      if (value.completed) {
-        solved.push(key);
-      }
-    });
-    return new Set(solved);
-  }, [progress]);
+    return new Set(
+      Object.entries(arenaProgress)
+        .filter(([, value]) => value.solved)
+        .map(([problemId]) => problemId)
+    );
+  }, [arenaProgress]);
 
   const filteredProblems = useMemo(() => {
     return arenaProblems

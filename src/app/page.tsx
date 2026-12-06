@@ -1,20 +1,12 @@
 'use client';
 
 import React, { useState, useCallback } from 'react';
-import dynamic from 'next/dynamic';
 import { cn } from '@/lib/utils';
 import { DEFAULT_CODE } from '@/lib/languages';
-import { SUPPORTED_LANGUAGES } from '@/lib/languages';
 import type { LanguageId } from '@/lib/languages';
 import { EditorToolbar, CodeEditor, OutputPanel } from '@/components/Editor/CodeEditor';
 import { YaarChat } from '@/components/Yaar/YaarChat';
 import { useYaarStore } from '@/lib/yaar/store';
-
-// Dynamic import for Monaco to avoid SSR issues
-const MonacoEditor = dynamic(
-  () => import('@monaco-editor/react').then((mod) => mod.Editor),
-  { ssr: false, loading: () => <div className="h-[500px] w-full" /> }
-);
 
 export default function HomePage() {
   const [language, setLanguage] = useState<LanguageId>('python');
@@ -74,8 +66,7 @@ export default function HomePage() {
     setCode(DEFAULT_CODE[newLang] || '');
     setOutput(undefined);
     setError(undefined);
-    setCodeContext(null);
-  }, [setCodeContext]);
+  }, []);
 
   return (
     <div className="min-h-screen bg-background">
@@ -138,7 +129,7 @@ export default function HomePage() {
               { icon: '🔍', title: 'Get Hints', desc: 'Stuck? Get progressive hints without spoiling the answer' },
               { icon: '✨', title: 'Code Review', desc: 'Learn pythonic patterns and best practices from your code' },
               { icon: '💬', title: 'Chat & Learn', desc: 'Ask anything — concepts, career advice, project ideas' },
-              { icon: '📈', title: 'Track Progress', desc: 'Earn XP, unlock badges, see your learning journey' },
+              { icon: '📈', title: 'Track Progress', desc: 'Keep track of completed lessons and coding problems' },
             ].map((feature) => (
               <div
                 key={feature.title}
@@ -175,9 +166,9 @@ export default function HomePage() {
             />
 
             {/* Editor + Chat Split View */}
-            <div className="flex h-[600px]">
+            <div className="flex flex-col lg:flex-row min-h-[980px] lg:min-h-0 lg:h-[600px]">
               {/* Code Editor */}
-              <div className="flex-1 min-w-0 border-r">
+              <div className="flex-1 min-w-0 min-h-[500px] lg:min-h-0 border-b lg:border-b-0 lg:border-r">
                 <CodeEditor
                   language={language}
                   initialCode={code}
@@ -188,7 +179,7 @@ export default function HomePage() {
               </div>
 
               {/* Yaar Chat Sidebar */}
-              <div className="w-96 flex-shrink-0 border-l bg-muted/20">
+              <div className="w-full h-[480px] lg:h-auto lg:w-96 flex-shrink-0 border-t lg:border-t-0 lg:border-l bg-muted/20">
                 <YaarChat />
               </div>
             </div>

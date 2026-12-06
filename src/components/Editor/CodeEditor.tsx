@@ -30,6 +30,7 @@ export function CodeEditor({
   className,
 }: CodeEditorProps) {
   const editorRef = useRef<MonacoEditor.IStandaloneCodeEditor | null>(null);
+  const editorDisposablesRef = useRef<Array<{ dispose: () => void }>>([]);
   const [mounted, setMounted] = useState(false);
   const { setCodeContext } = useYaarStore();
 
@@ -37,65 +38,71 @@ export function CodeEditor({
     setMounted(true);
   }, []);
 
-  const handleEditorDidMount = useCallback((editor: any, monaco: any) => {
-    // Prevent auto-focus on mount to avoid unwanted scroll
-    // Use setTimeout to ensure blur happens after Monaco's internal focus logic
-    setTimeout(() => {
-      editor.getDomNode().blur();
-    }, 0);
+  const handleEditorDidMount = useCallback((editor: MonacoEditor.IStandaloneCodeEditor) => {
+    editorRef.current = editor;
 
-    // Also blur if editor re-focuses itself later
-    const focusDisposable = editor.onDidFocusEditorWidget(() => {
-      editor.getDomNode().blur();
+    // Monaco can focus itself during initialization. Blur only that initial
+    // focus; do not intercept later focus events or the editor becomes unusable.
+    const editorNode = editor.getDomNode();
+    if (editorNode && editorNode.contains(document.activeElement)) {
+      (document.activeElement as HTMLElement).blur();
+    }
+
+    setCodeContext({
+      code: editor.getValue(),
+      language,
+      selectedText: undefined,
+      cursorPosition: { line: 1, column: 1 },
     });
 
-    // Set up selection change listener
-    editor.onDidChangeCursorSelection((e: any) => {
-      const selection = editor.getSelection();
-      if (selection && !selection.isEmpty()) {
-        const selectedText = editor.getModel().getValueInRange(selection);
-        onSelectionChange?.(selectedText);
+    // Keep subscriptions so they can be disposed when the React component unmounts.
+    editorDisposablesRef.current.push(
+      editor.onDidChangeCursorSelection(() => {
+        const selection = editor.getSelection();
+        if (selection && !selection.isEmpty()) {
+          const selectedText = editor.getModel()?.getValueInRange(selection) ?? '';
+          onSelectionChange?.(selectedText);
 
-        // Update Yaar context with selection
+          setCodeContext({
+            code: editor.getValue(),
+            language,
+            selectedText,
+            cursorPosition: {
+              line: selection.positionLineNumber,
+              column: selection.positionColumn,
+            },
+          });
+        } else {
+          onSelectionChange?.(null);
+          setCodeContext({
+            code: editor.getValue(),
+            language,
+            selectedText: undefined,
+            cursorPosition: {
+              line: selection?.positionLineNumber || 1,
+              column: selection?.positionColumn || 1,
+            },
+          });
+        }
+      }),
+      editor.onDidChangeModelContent(() => {
         const code = editor.getValue();
-        setCodeContext({
+        onCodeChange?.(code);
+        setCodeContext((prev) => ({
+          ...(prev ?? { language, selectedText: undefined, cursorPosition: { line: 1, column: 1 } }),
           code,
-          language,
-          selectedText,
-          cursorPosition: {
-            line: selection.positionLineNumber,
-            column: selection.positionColumn,
-          },
-        });
-      } else {
-        onSelectionChange?.(null);
-        const code = editor.getValue();
-        setCodeContext({
-          code,
-          language,
-          selectedText: undefined,
-          cursorPosition: {
-            line: selection?.positionLineNumber || 1,
-            column: selection?.positionColumn || 1,
-          },
-        });
-      }
-    });
-
-    // Set up content change listener
-    editor.onDidChangeModelContent(() => {
-      const code = editor.getValue();
-      onCodeChange?.(code);
-      setCodeContext((prev) => prev ? { ...prev, code } : null);
-    });
-
-    return () => {
-      focusDisposable.dispose();
-    };
+        }));
+      })
+    );
   }, [language, onCodeChange, onSelectionChange, setCodeContext]);
 
-  const handleEditorWillUnmount = useCallback((editor: any) => {
-    setCodeContext(null);
+  useEffect(() => {
+    return () => {
+      editorDisposablesRef.current.forEach((disposable) => disposable.dispose());
+      editorDisposablesRef.current = [];
+      editorRef.current = null;
+      setCodeContext(null);
+    };
   }, [setCodeContext]);
 
   if (!mounted) {
@@ -132,7 +139,6 @@ export function CodeEditor({
         suggestOnTriggerCharacters: !readOnly,
       }}
       onMount={handleEditorDidMount}
-      beforeMount={handleEditorWillUnmount}
       className={cn('border-0', className)}
       defaultValue={initialCode}
     />

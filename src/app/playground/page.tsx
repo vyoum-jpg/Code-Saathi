@@ -3,7 +3,7 @@
 import React, { useState, useCallback } from 'react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
-import { DEFAULT_CODE, LANGUAGES, type LanguageId } from '@/lib/languages';
+import { DEFAULT_CODE, type LanguageId } from '@/lib/languages';
 import { EditorToolbar, CodeEditor, OutputPanel } from '@/components/Editor/CodeEditor';
 import { YaarChat } from '@/components/Yaar/YaarChat';
 import { useYaarStore } from '@/lib/yaar/store';
@@ -63,8 +63,7 @@ export default function PlaygroundPage() {
     setCode(DEFAULT_CODE[newLang] || '');
     setOutput(undefined);
     setError(undefined);
-    setCodeContext(null);
-  }, [setCodeContext]);
+  }, []);
 
   return (
     <div className="min-h-screen bg-background">
@@ -107,9 +106,9 @@ export default function PlaygroundPage() {
             />
 
             {/* Editor + Chat Split View */}
-            <div className="flex h-[calc(100vh-320px)] min-h-[500px]">
+            <div className="flex flex-col md:flex-row h-auto md:h-[calc(100vh-320px)] min-h-[900px] md:min-h-[500px]">
               {/* Code Editor */}
-              <div className="flex-1 min-w-0 border-r">
+              <div className="flex-1 min-w-0 min-h-[420px] md:min-h-0 border-b md:border-b-0 md:border-r">
                 <CodeEditor
                   language={language}
                   initialCode={code}
@@ -120,7 +119,7 @@ export default function PlaygroundPage() {
               </div>
 
               {/* Code Yaar Chat Sidebar */}
-              <div className="w-96 flex-shrink-0 border-l bg-muted/20">
+              <div className="w-full h-[420px] md:h-auto md:w-96 flex-shrink-0 border-t md:border-t-0 md:border-l bg-muted/20">
                 <YaarChat />
               </div>
             </div>

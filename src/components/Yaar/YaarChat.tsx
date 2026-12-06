@@ -9,10 +9,9 @@ import { marked } from 'marked';
 
 interface YaarChatProps {
   className?: string;
-  compact?: boolean;
 }
 
-export function YaarChat({ className, compact = false }: YaarChatProps) {
+export function YaarChat({ className }: YaarChatProps) {
   const {
     messages,
     isLoading,
@@ -33,32 +32,29 @@ export function YaarChat({ className, compact = false }: YaarChatProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const recognitionRef = useRef<any | null>(null);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
-  const hasScrolledOnMount = useRef(false);
+  const hasMountedChatRef = useRef(false);
+  const isNearBottomRef = useRef(true);
 
-  // Scroll to bottom on new messages (only when user is near bottom, not on initial mount)
-  const scrollToBottom = useCallback(() => {
+  // Preserve the reader's scroll position. Only follow new messages when the
+  // user was already near the bottom; never force the page itself to scroll.
+  const handleMessagesScroll = useCallback(() => {
     const container = messagesContainerRef.current;
     if (!container) return;
-
-    const { scrollTop, scrollHeight, clientHeight } = container;
-    // Only auto-scroll if there's enough content to scroll AND user is near bottom
-    const hasScrollableContent = scrollHeight > clientHeight;
-    const isNearBottom = hasScrollableContent && (scrollHeight - scrollTop - clientHeight < 100);
-
-    // Don't auto-scroll on initial mount
-    if (!hasScrolledOnMount.current) {
-      hasScrolledOnMount.current = true;
-      return;
-    }
-
-    if (isNearBottom) {
-      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-    }
+    isNearBottomRef.current =
+      container.scrollHeight - container.scrollTop - container.clientHeight < 100;
   }, []);
 
   useEffect(() => {
-    scrollToBottom();
-  }, [messages, scrollToBottom]);
+    if (!hasMountedChatRef.current) {
+      hasMountedChatRef.current = true;
+      return;
+    }
+
+    const container = messagesContainerRef.current;
+    if (container && isNearBottomRef.current) {
+      container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' });
+    }
+  }, [messages]);
 
   // Initialize speech recognition
   useEffect(() => {
@@ -102,7 +98,7 @@ export function YaarChat({ className, compact = false }: YaarChatProps) {
     if (!text && !codeContext) return;
 
     // Add user message
-    const userMessageId = addMessage({
+    addMessage({
       role: 'user',
       content: text,
       mode: currentMode,
@@ -116,9 +112,10 @@ export function YaarChat({ className, compact = false }: YaarChatProps) {
     const { setLoading } = useYaarStore.getState();
     setLoading(true);
 
+    let assistantId: string | null = null;
     try {
       // Add assistant placeholder
-      const assistantId = addMessage({
+      assistantId = addMessage({
         role: 'assistant',
         content: '',
         mode: currentMode,
@@ -145,16 +142,17 @@ export function YaarChat({ className, compact = false }: YaarChatProps) {
 
       const data = await response.json();
 
-      // Update with full response
+      // Update the placeholder with the completed response.
       updateMessage(assistantId, data.content, true);
     } catch (error) {
       console.error('Yaar chat error:', error);
       const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-      const fallbackId = addMessage({
-        role: 'assistant',
-        content: `Sorry, I couldn't get a response: ${errorMessage}. Please check your connection and try again.`,
-        mode: currentMode,
-      });
+      const fallbackMessage = `Sorry, I couldn't get a response: ${errorMessage}. Please check your connection and try again.`;
+      if (assistantId) {
+        updateMessage(assistantId, fallbackMessage, true);
+      } else {
+        addMessage({ role: 'assistant', content: fallbackMessage, mode: currentMode });
+      }
     } finally {
       setLoading(false);
     }
@@ -197,18 +195,18 @@ export function YaarChat({ className, compact = false }: YaarChatProps) {
     sendMessage(quickPrompts[action] || action);
   };
 
-  // Render markdown content
+  // Render model-generated Markdown while escaping raw HTML. The model response
+  // is untrusted input, so raw tags must never be injected into the page.
   const renderContent = (content: string) => {
-    const html = marked.parse(content, { async: false });
+    const renderer = new marked.Renderer();
+    renderer.html = ({ text }) =>
+      text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const html = marked.parse(content, { async: false, renderer });
     return <div dangerouslySetInnerHTML={{ __html: html as string }} />;
   };
 
-  if (compact) {
-    return <YaarChatCompact />;
-  }
-
   return (
-    <div className={cn('flex flex-col h-full bg-card border-l dark:border-gray-700', className)}>
+    <div className={cn('relative flex flex-col h-full bg-card border-l dark:border-gray-700', className)}>
       {/* Header */}
       <div className="flex items-center justify-between p-4 border-b bg-muted/30 flex-shrink-0">
         <div className="flex items-center gap-3">
@@ -289,6 +287,7 @@ export function YaarChat({ className, compact = false }: YaarChatProps) {
       {/* Messages */}
       <div
         ref={messagesContainerRef}
+        onScroll={handleMessagesScroll}
         className="flex-1 overflow-y-auto p-4 space-y-4 min-h-0"
       >
         {messages.length === 0 && (
@@ -458,13 +457,10 @@ function MessageBubble({ message, renderContent }: { message: any; renderContent
 
 // Compact version for floating widget
 function YaarChatCompact() {
-  const { messages, isLoading, currentMode, addMessage, setMode } = useYaarStore();
-  const [isOpen, setIsOpen] = useState(false);
-  const [input, setInput] = useState('');
+  const { messages, currentMode, sidebarOpen, setSidebarOpen } = useYaarStore();
+  const toggleChat = () => setSidebarOpen(!sidebarOpen);
 
-  const toggleChat = () => setIsOpen(!isOpen);
-
-  if (!isOpen) {
+  if (!sidebarOpen) {
     return (
       <button
         onClick={toggleChat}
@@ -480,7 +476,7 @@ function YaarChatCompact() {
   }
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 w-[400px] h-[560px] bg-card border shadow-2xl rounded-2xl flex flex-col overflow-hidden animate-slide-up">
+    <div className="fixed bottom-4 right-4 z-50 w-[calc(100vw-2rem)] max-w-[400px] h-[min(560px,calc(100dvh-2rem))] bg-card border shadow-2xl rounded-2xl flex flex-col overflow-hidden animate-slide-up">
       <div className="flex items-center justify-between p-3 border-b bg-gradient-to-r from-primary/10 to-orange-500/10">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-orange-500 flex items-center justify-center">
@@ -501,7 +497,7 @@ function YaarChatCompact() {
           </svg>
         </button>
       </div>
-      <YaarChat compact />
+      <YaarChat />
     </div>
   );
 }

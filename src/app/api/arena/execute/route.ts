@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getLanguageById } from '@/lib/languages';
+import { getProblemById as getServerProblemById } from '@/lib/arena/problems.server';
 
 // OnlineCompiler.io API configuration
 // Get your API key from: https://onlinecompiler.io/
@@ -10,14 +11,14 @@ interface ExecuteRequest {
   code: string;
   language: string;
   input?: string;
-  testCases?: Array<{ input: string; expectedOutput: string; hidden?: boolean }>;
+  problemId?: string;
   mode?: 'run' | 'submit';
 }
 
 interface RunCodeRequest {
   compiler: string;
   code: string;
-  input?: string;
+  stdin?: string;
   time_limit?: number;
   memory_limit?: number;
 }
@@ -108,7 +109,7 @@ async function executeWithOnlineCompiler(
   const requestBody: RunCodeRequest = {
     compiler: langConfig.compilerId,
     code,
-    input: input || '',
+    stdin: input || '',
     time_limit: 30,
     memory_limit: 256,
   };
@@ -121,6 +122,7 @@ async function executeWithOnlineCompiler(
         'Authorization': `Bearer ${apiKey}`,
       },
       body: JSON.stringify(requestBody),
+      signal: AbortSignal.timeout(45000),
     });
 
     if (!response.ok) {
@@ -212,6 +214,7 @@ async function runTestsWithOnlineCompiler(
         'Authorization': `Bearer ${apiKey}`,
       },
       body: JSON.stringify(requestBody),
+      signal: AbortSignal.timeout(90000),
     });
 
     if (!response.ok) {
@@ -235,16 +238,19 @@ async function runTestsWithOnlineCompiler(
       };
     }
 
-    const results = result.tests.map((test, index) => ({
-      input: testCases[index].input,
-      expected: testCases[index].expectedOutput,
-      actual: test.output,
-      passed: test.verdict === 'accepted',
-      hidden: test.hidden,
-      time: test.time,
-      memory: test.memory,
-      status: test.verdict,
-    }));
+    const results = result.tests.map((test, index) => {
+      const hidden = Boolean(test.hidden || testCases[index]?.hidden);
+      return {
+        input: hidden ? '' : testCases[index]?.input ?? '',
+        expected: hidden ? '' : testCases[index]?.expectedOutput ?? '',
+        actual: hidden ? '' : test.output,
+        passed: test.verdict === 'accepted',
+        hidden,
+        time: test.time,
+        memory: test.memory,
+        status: test.verdict,
+      };
+    });
 
     // Determine overall verdict
     const allPassed = results.every(r => r.passed);
@@ -268,13 +274,22 @@ async function runTestsWithOnlineCompiler(
 
 export async function POST(request: NextRequest) {
   try {
-    const { code, language, input, testCases, mode }: ExecuteRequest = await request.json();
+    const body = await request.json();
+    const code = typeof body?.code === 'string' ? body.code : '';
+    const language = typeof body?.language === 'string' ? body.language : '';
+    const input = typeof body?.input === 'string' ? body.input : '';
+    const problemId = typeof body?.problemId === 'string' ? body.problemId : '';
+    const mode = body?.mode === 'submit' ? 'submit' : 'run';
 
-    if (!code || !language) {
+    if (!code.trim() || !language) {
       return NextResponse.json(
         { error: 'Code and language are required' },
         { status: 400 }
       );
+    }
+
+    if (code.length > 50000 || input.length > 10000) {
+      return NextResponse.json({ error: 'Code or input exceeds the allowed size.' }, { status: 413 });
     }
 
     // Validate compiler ID exists
@@ -286,8 +301,27 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // If test cases provided, run against all (for Submit)
-    if (testCases && testCases.length > 0) {
+    // Submit mode loads test cases on the server. Hidden cases are never sent
+    // to the browser or accepted from a client-supplied request body.
+    if (mode === 'submit') {
+      if (!problemId) {
+        return NextResponse.json({ error: 'Problem ID is required for submissions.' }, { status: 400 });
+      }
+
+      const problem = getServerProblemById(problemId);
+      if (!problem) {
+        return NextResponse.json({ error: 'Problem not found.' }, { status: 404 });
+      }
+
+      const testCases = [
+        ...problem.testCases.map((test) => ({ ...test, hidden: false })),
+        ...problem.hiddenTestCases.map((test) => ({ ...test, hidden: true })),
+      ];
+
+      if (testCases.length === 0 || testCases.length > 100) {
+        return NextResponse.json({ error: 'Problem test configuration is invalid.' }, { status: 500 });
+      }
+
       const { results, verdict, compileError } = await runTestsWithOnlineCompiler(
         code,
         language,

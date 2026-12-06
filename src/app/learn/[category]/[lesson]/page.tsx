@@ -1,14 +1,13 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { CodeEditor, EditorToolbar, OutputPanel } from '@/components/Editor/CodeEditor';
 import { YaarChat } from '@/components/Yaar/YaarChat';
 import { useYaarStore } from '@/lib/yaar/store';
 import { DEFAULT_CODE } from '@/lib/languages';
-import { SUPPORTED_LANGUAGES } from '@/lib/languages';
 import type { LanguageId } from '@/lib/languages';
 
 interface LessonContent {
@@ -308,69 +307,6 @@ print(is_even(7))            # Should print False`,
     concepts: ['Function Definition', 'Parameters', 'Return Values', 'Default Parameters', 'Scope'],
     practiceProblems: [],
   },
-  'control-flow': {
-    id: 'control-flow',
-    title: 'Control Flow',
-    description: 'If/else, loops, conditionals',
-    difficulty: 'Beginner',
-    content: `
-      <h2>Control Flow in Python</h2>
-      <p>Control the flow of your program with conditionals and loops.</p>
-
-      <h3>If/Elif/Else</h3>
-      <pre><code>age = int(input("Age: "))
-if age >= 18:
-    print("Adult")
-elif age >= 13:
-    print("Teenager")
-else:
-    print("Child")</code></pre>
-
-      <h3>For Loops</h3>
-      <pre><code># Loop through a range
-for i in range(5):
-    print(i)  # 0, 1, 2, 3, 4
-
-# Loop through a list
-fruits = ["apple", "banana", "orange"]
-for fruit in fruits:
-    print(fruit)</code></pre>
-
-      <h3>While Loops</h3>
-      <pre><code>count = 0
-while count < 5:
-    print(count)
-    count += 1</code></pre>
-    `,
-    starterCode: {
-      python: `# Control Flow Practice
-score = int(input("Enter your score (0-100): ")
-
-if score >= 90:
-    grade = "A"
-elif score >= 80:
-    grade = "B"
-elif score >= 70:
-    grade = "C"
-elif score >= 60:
-    grade = "D"
-else:
-    grade = "F"
-
-print(f"Your grade: {grade}")`,
-    },
-    concepts: ['If/Else', 'Comparison Operators', 'For Loops', 'While Loops', 'Break/Continue'],
-    practiceProblems: [
-      {
-        title: 'FizzBuzz',
-        description: 'Print numbers 1 to N. For multiples of 3 print "Fizz", multiples of 5 print "Buzz", multiples of both print "FizzBuzz".',
-        starterCode: {
-          python: `n = int(input("N: "))
-# TODO: Implement FizzBuzz`,
-        },
-      },
-    ],
-  },
   'data-structures': {
     id: 'data-structures',
     title: 'Data Structures',
@@ -454,1334 +390,7 @@ print(word_frequency("hello world hello"))  # {"hello": 2, "world": 1}`,
       },
     ],
   },
-  'linked-lists': {
-    id: 'linked-lists',
-    title: 'Linked Lists',
-    description: 'Singly, doubly, cycle detection',
-    difficulty: 'Intermediate',
-    content: `
-      <h2>Linked Lists in Python</h2>
-      <p>Linked lists are fundamental data structures for storing sequences of elements.</p>
-
-      <h3>Singly Linked List</h3>
-      <pre><code>class ListNode:
-    def __init__(self, val=0, next=None):
-        self.val = val
-        self.next = next
-
-# Create a linked list: 1 -> 2 -> 3
-head = ListNode(1, ListNode(2, ListNode(3)))
-
-# Traverse the list
-curr = head
-while curr:
-    print(curr.val, end=" -> ")
-    curr = curr.next
-print("None")</code></pre>
-
-      <h3>Reversing a Linked List</h3>
-      <pre><code>def reverse_list(head):
-    prev = None
-    curr = head
-    while curr:
-        next_node = curr.next
-        curr.next = prev
-        prev = curr
-        curr = next_node
-    return prev</code></pre>
-
-      <h3>Cycle Detection</h3>
-      <pre><code>def has_cycle(head):
-    slow = head
-    fast = head
-    while fast and fast.next:
-        slow = slow.next
-        fast = fast.next.next
-        if slow == fast:
-            return True
-    return False</code></pre>
-    `,
-    starterCode: {
-      python: `# Linked List Practice
-# TODO: Create a linked list and print its values
-head = ListNode(1)
-head.next = ListNode(2)
-head.next.next = ListNode(3)
-
-# TODO: Reverse the linked list
-new_head = head
-
-# TODO: Print reversed values
-curr = new_head
-while curr:
-    print(curr.val, end=" -> ")
-    curr = curr.next
-print("None")`,
-    },
-    concepts: ['ListNode', 'Singly Linked List', 'Reversal', 'Cycle Detection'],
-    practiceProblems: [
-      {
-        title: 'Merge Two Sorted Lists',
-        description: 'Merge two sorted linked lists into one sorted list.',
-        starterCode: {
-          python: `def merge_sorted_lists(l1, l2):
-    # TODO: Merge two sorted linked lists
-    pass`,
-        },
-      },
-    ],
-  },
-  'stacks-queues': {
-    id: 'stacks-queues',
-    title: 'Stacks & Queues',
-    description: 'Implementation, applications, monotonic stack',
-    difficulty: 'Intermediate',
-    content: `
-      <h2>Stacks & Queues in Python</h2>
-      <p>Stacks (LIFO) and Queues (FIFO) are essential data structures for many algorithms.</p>
-
-      <h3>Stack Implementation</h3>
-      <pre><code># Using list as stack
-stack = []
-stack.append(1)  # push
-stack.append(2)  # push
-top = stack.pop()  # pop returns 2
-print(top)  # 2
-
-# Using collections.deque for efficient queue
-from collections import deque
-queue = deque()
-queue.append(1)  # enqueue
-queue.append(2)  # enqueue
-front = queue.popleft()  # dequeue returns 1
-print(front)  # 1</code></pre>
-
-      <h3>Queue Implementation</h3>
-      <pre><code># Simple queue using list (inefficient for large queues)
-queue = []
-queue.append(1)  # enqueue
-queue.append(2)  # enqueue
-front = queue.pop(0)  # dequeue
-print(front)  # 1</code></pre>
-
-      <h3>Monotonic Stack</h3>
-      <pre><code># Monotonic decreasing stack
-stack = []
-for num in [5, 3, 4, 2, 1]:
-    while stack and stack[-1] < num:
-        stack.pop()
-    stack.append(num)
-print(stack)  # [5] - maintains decreasing order</code></pre>
-    `,
-    starterCode: {
-      python: `# Stack/Queue Practice
-# TODO: Implement a stack with push and pop operations
-stack = []
-
-# TODO: Implement a queue with enqueue and dequeue operations
-from collections import deque
-queue = deque()
-
-# TODO: Use monotonic stack to find next greater element
-result = []`,
-    },
-    concepts: ['Stack (LIFO)', 'Queue (FIFO)', 'Monotonic Stack'],
-    practiceProblems: [
-      {
-        title: 'Daily Temperatures',
-        description: 'Given an array of daily temperatures, return how many days until a warmer temperature.',
-        starterCode: {
-          python: `def daily_temperatures(temps):
-    # TODO: Return days until warmer temperature
-    result = [0] * len(temps)
-    # TODO: Use monotonic stack
-    return result`,
-        },
-      },
-    ],
-  },
-  'trees': {
-    id: 'trees',
-    title: 'Trees & BST',
-    description: 'Traversals, BST ops, heap',
-    difficulty: 'Intermediate',
-    content: `
-      <h2>Trees in Python</h2>
-      <p>Binary trees and binary search trees for hierarchical data.</p>
-
-      <h3>Binary Tree Node</h3>
-      <pre><code>class TreeNode:
-    def __init__(self, val=0, left=None, right=None):
-        self.val = val
-        self.left = left
-        self.right = right</code></pre>
-
-      <h3>Inorder Traversal</h3>
-      <pre><code>def inorder_traversal(root):
-    result = []
-    def dfs(node):
-        if node:
-            dfs(node.left)
-            result.append(node.val)
-            dfs(node.right)
-    dfs(root)
-    return result</code></pre>
-
-      <h3>Binary Search Tree Insert</h3>
-      <pre><code>def bst_insert(root, val):
-    if not root:
-        return TreeNode(val)
-    if val < root.val:
-        root.left = bst_insert(root.left, val)
-    else:
-        root.right = bst_insert(root.right, val)
-    return root</code></pre>
-
-      <h3>Heap Operations</h3>
-      <pre><code>import heapq
-
-# Create a min-heap
-heap = []
-heapq.heappush(heap, 3)
-heapq.heappush(heap, 1)
-heapq.heappush(heap, 2)
-smallest = heapq.heappop(heap)  # Returns 1
-print(smallest)</code></pre>
-    `,
-    starterCode: {
-      python: `# Tree Practice
-# TODO: Create a binary search tree and insert values
-root = None
-
-# TODO: Insert values: 5, 3, 7, 1, 4
-root = bst_insert(root, 5)
-root = bst_insert(root, 3)
-root = bst_insert(root, 7)
-root = bst_insert(root, 1)
-root = bst_insert(root, 4)
-
-# TODO: Perform inorder traversal
-result = inorder_traversal(root)
-print(result)`,
-    },
-    concepts: ['TreeNode', 'Inorder Traversal', 'BST Insert', 'Heap Operations'],
-    practiceProblems: [
-      {
-        title: 'Validate BST',
-        description: 'Validate whether a binary tree is a valid BST.',
-        starterCode: {
-          python: `def is_valid_bst(root):
-    # TODO: Validate BST property
-    return True`,
-        },
-      },
-    ],
-  },
-  'graphs': {
-    id: 'graphs',
-    title: 'Graphs',
-    description: 'BFS, DFS, shortest path, MST',
-    difficulty: 'Advanced',
-    content: `
-      <h2>Graphs in Python</h2>
-      <p>Graphs represent networks of connected nodes.</p>
-
-      <h3>Adjacency List</h3>
-      <pre><code># Graph represented as adjacency list
-graph = {
-    'A': ['B', 'C'],
-    'B': ['A', 'D', 'E'],
-    'C': ['A', 'F'],
-    'D': ['B'],
-    'E': ['B', 'F'],
-    'F': ['C', 'E']
-}</code></pre>
-
-      <h3>BFS Traversal</h3>
-      <pre><code>from collections import deque
-
-def bfs(graph, start):
-    visited = set()
-    queue = deque([start])
-    while queue:
-        node = queue.popleft()
-        if node not in visited:
-            visited.add(node)
-            print(node, end=" ")
-            queue.extend(graph[node] - visited)</code></pre>
-
-      <h3>DFS Traversal</h3>
-      <pre><code>def dfs(graph, start, visited=None):
-    if visited is None:
-        visited = set()
-    visited.add(start)
-    print(start, end=" ")
-    for neighbor in graph[start]:
-        if neighbor not in visited:
-            dfs(graph, neighbor, visited)</code></pre>
-
-      <h3>Shortest Path (BFS)</h3>
-      <pre><code>def shortest_path(graph, start, goal):
-    # BFS to find shortest path
-    queue = deque([(start, [start])])
-    visited = set()
-    while queue:
-        node, path = queue.popleft()
-        if node == goal:
-            return path
-        if node not in visited:
-            visited.add(node)
-            for neighbor in graph[node]:
-                if neighbor not in visited:
-                    queue.append((neighbor, path + [neighbor]))
-    return None</code></pre>
-    `,
-    starterCode: {
-      python: `# Graph Practice
-# TODO: Create a graph and traverse it
-graph = {
-    'A': ['B', 'C'],
-    'B': ['A', 'D'],
-    'C': ['A', 'E'],
-    'D': ['B'],
-    'E': ['C']
-}
-
-# TODO: BFS from 'A'
-result = bfs(graph, 'A')
-print(result)`
-
-    },
-    concepts: ['Adjacency List', 'BFS', 'DFS', 'Shortest Path'],
-    practiceProblems: [
-      {
-        title: 'Route Between Nodes',
-        description: 'Determine if a route exists between two nodes in a graph.',
-        starterCode: {
-          python: `def route_exists(graph, start, goal):
-    # TODO: Use BFS/DFS to find route
-    return False`,
-        },
-      },
-    ],
-  },
-  'dynamic-programming': {
-    id: 'dynamic-programming',
-    title: 'Dynamic Programming',
-    description: 'Memoization, tabulation, patterns',
-    difficulty: 'Advanced',
-    content: `
-      <h2>Dynamic Programming in Python</h2>
-      <p>DP solves problems by breaking them into overlapping subproblems.</p>
-
-      <h3>Fibonacci (Memoized)</h3>
-      <pre><code>def fibonacci(n, memo={}):
-    if n <= 1:
-        return n
-    if n not in memo:
-        memo[n] = fibonacci(n - 1, memo) + fibonacci(n - 2, memo)
-    return memo[n]</code></pre>
-
-      <h3>Fibonacci (Tabulation)</h3>
-      <pre><code>def fibonacci_tab(n):
-    if n <= 1:
-        return n
-    a, b = 0, 1
-    for _ in range(2, n + 1):
-        a, b = b, a + b
-    return b</code></pre>
-
-      <h3>Knapsack Problem</h3>
-      <pre><code>def knapsack(values, weights, capacity):
-    n = len(values)
-    dp = [[0] * (capacity + 1) for _ in range(n + 1)]
-    for i in range(1, n + 1):
-        for w in range(capacity + 1):
-            if weights[i - 1] <= w:
-                dp[i][w] = max(dp[i - 1][w], values[i - 1] + dp[i - 1][w - weights[i - 1]])
-            else:
-                dp[i][w] = dp[i - 1][w]
-    return dp[n][capacity]</code></pre>
-    `,
-    starterCode: {
-      python: `# DP Practice
-# TODO: Implement fibonacci using memoization
-def fibonacci(n, memo={}):
-    pass
-
-# TODO: Implement knapsack
-values = [60, 100, 120]
-weights = [10, 20, 30]
-capacity = 50
-result = knapsack(values, weights, capacity)
-print(result)`,
-    },
-    concepts: ['Memoization', 'Tabulation', 'Knapsack Pattern'],
-    practiceProblems: [
-      {
-        title: 'Climbing Stairs',
-        description: 'Find number of ways to climb n stairs taking 1 or 2 steps at a time.',
-        starterCode: {
-          python: `def climb_stairs(n):
-    # TODO: Return number of ways to climb n stairs
-    return 0`,
-        },
-      },
-    ],
-  },
-  'html-css': {
-    id: 'html-css',
-    title: 'HTML & CSS',
-    description: 'Semantic HTML, flexbox, grid, responsive',
-    difficulty: 'Beginner',
-    content: `
-      <h2>HTML & CSS Fundamentals</h2>
-      <p>Build the structure and style of web pages.</p>
-
-      <h3>Semantic HTML</h3>
-      <pre><code>&lt;!DOCTYPE html&gt;
-&lt;html lang="en"&gt;
-  &lt;head&gt;
-    &lt;meta charset="UTF-8"&gt;
-    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
-    &lt;title&gt;My Web Page&lt;/title&gt;
-  &lt;/head&gt;
-  &lt;body&gt;
-    &lt;header&gt;
-      &lt;h1&gt;Welcome to Code Yaar&lt;/h1&gt;
-    &lt;/header&gt;
-    &lt;main&gt;
-      &lt;section&gt;
-        &lt;h2&gt;About Me&lt;/h2&gt;
-        &lt;p&gt;I am learning to code with Code Yaar!&lt;/p&gt;
-      &lt;/section&gt;
-      &lt;footer&gt;
-        &lt;p&gt;© 2024 Code Sathi&lt;/p&gt;
-      &lt;/footer&gt;
-  &lt;/body&gt;
-&lt;/html&gt;</code></pre>
-
-      <h3>CSS Flexbox</h3>
-      <pre><code>.container {
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    flex-wrap: wrap;
-}
-
-.item {
-    flex: 1 1 200px;
-    margin: 10px;
-    padding: 20px;
-    background: #f0f0f0;
-}</code></pre>
-
-      <h3>CSS Grid</h3>
-      <pre><code>.grid-container {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 15px;
-}
-
-.grid-item {
-    background: #e0e0e0;
-    padding: 20px;
-    text-align: center;
-}</code></pre>
-    `,
-    starterCode: {
-      html: `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HTML & CSS Practice</title>
-  <style>
-    /* TODO: Add your CSS here */
-  </style>
-</head>
-<body>
-  <!-- TODO: Add your HTML content here -->
-  <h1>Hello, Code Yaar!</h1>
-  <p>Learn HTML & CSS</p>
-</body>
-</html>`,
-      css: `/* TODO: Add your CSS here */
-.container {
-  display: flex;
-  justify-content: center;
-}
-h1 {
-  color: #333;
-}`,
-    },
-    concepts: ['Semantic HTML', 'Flexbox', 'CSS Grid', 'Responsive Design'],
-    practiceProblems: [
-      {
-        title: 'Responsive Card Grid',
-        description: 'Create a grid of cards that rearranges based on screen size.',
-        starterCode: {
-          html: `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Responsive Cards</title>
-  <style>
-    /* TODO: Make this responsive */
-    .card {
-      width: 300px;
-      margin: 10px;
-      padding: 20px;
-      background: #f0f0f0;
-    }
-  </style>
-</head>
-<body>
-  <div class="card">
-    <h2>Card Title</h2>
-    <p>Card content</p>
-  </div>
-</body>
-</html>`,
-          css: `.card {
-    width: 300px;
-    margin: 10px;
-    padding: 20px;
-    background: #f0f0f0;
-  }`,
-        },
-      },
-    ],
-  },
-  'javascript': {
-    id: 'javascript',
-    title: 'JavaScript Fundamentals',
-    description: 'ES6+, DOM, events, async',
-    difficulty: 'Beginner',
-    content: `
-      <h2>JavaScript Fundamentals</h2>
-      <p>Modern JavaScript features for interactive web pages.</p>
-
-      <h3>Arrow Functions</h3>
-      <pre><code>// Traditional function
-function add(a, b) {
-    return a + b;
-}
-
-// Arrow function
-const add = (a, b) => a + b;
-
-// Single expression arrow
-const multiply = (a, b) => a * b;</code></pre>
-
-      <h3>Template Literals</h3>
-      <pre><code>const name = "Yaar";
-const greeting = `Hello, \${name}!`;
-console.log(greeting); // Hello, Yaar!
-
-// Multi-line
-const multi = `Line 1
-Line 2
-Line 3`;</code></pre>
-
-      <h3>Destructuring</h3>
-      <pre><code>const user = { name: "Yaar", age: 25, role: " learner" };
-const { name, age } = user;
-console.log(name); // Yaar
-console.log(age);  // 25</code></pre>
-
-      <h3>Default Parameters</h3>
-      <pre><code>function greet(name, greeting = "Hello") {
-    return \`\${greeting}, \${name}\`;
-}
-
-console.log(greet("Yaar"));      // Hello, Yaar!
-console.log(greet("Yaar", "Hi")); // Hi, Yaar!</code></pre>
-    `,
-    starterCode: {
-      javascript: `// JavaScript Fundamentals Practice
-// TODO: Practice arrow functions, template literals, and destructuring
-
-const user = { name: "Learner", points: 100 };
-const { name, points } = user;
-
-// TODO: Use template literal to create a greeting
-const greeting = \`\`;
-
-// TODO: Log the greeting and points
-console.log(\`\`)`,
-    },
-    concepts: ['Arrow Functions', 'Template Literals', 'Destructuring', 'Default Parameters'],
-    practiceProblems: [
-      {
-        title: 'Calculate Circle Area',
-        description: 'Calculate area given radius using modern JS features.',
-        starterCode: {
-          javascript: `// Calculate Circle Area Practice
-const radius = 5;
-
-// TODO: Calculate area using π × r²
-// const area = \`\`;
-
-// TODO: Log the result
-console.log(\`\`)`,
-        },
-      },
-    ],
-  },
-  'react': {
-    id: 'react',
-    title: 'React',
-    description: 'Components, hooks, state, routing',
-    difficulty: 'Intermediate',
-    content: `
-      <h2>React Fundamentals</h2>
-      <p>Build interactive UIs with React components and hooks.</p>
-
-      <h3>Function Component</h3>
-      <pre><code>import React from 'react';
-
-function Welcome({ name }) {
-    return &lt;h1&gt;Hello, {name}!&lt;/h1&gt;;
-}</code></pre>
-
-      <h3>useState Hook</h3>
-      <pre><code>import React, { useState } from 'react';
-
-function Counter() {
-    const [count, setCount] = useState(0);
-
-    return (
-      &lt;div&gt;
-        &lt;p&gt;Count: {count}&lt;/p&gt;
-        &lt;button onClick={() => setCount(count + 1)}&gt;Increment&lt;/button&gt;
-      &lt;/div&gt;
-    );
-}</code></pre>
-
-      <h3>useEffect Hook</h3>
-      <pre><code>import React, { useState, useEffect } from 'react';
-
-function useDocumentTitle(title) {
-    useEffect(() => {
-        document.title = title;
-    }, [title]);
-}</code></pre>
-
-      <h3>Custom Hook</h3>
-      <pre><code>function useFetch(url) {
-    const [data, setData] = useState(null);
-    const [loading, setLoading] = useState(true);
-
-    useEffect(() => {
-        fetch(url)
-            .then(response => response.json())
-            .then(result => {
-                setData(result);
-                setLoading(false);
-            });
-    }, [url]);
-
-    return { data, loading };
-}</code></pre>
-    `,
-    starterCode: {
-      react: `// React Practice
-import React, { useState, useEffect } from 'react';
-
-function App() {
-    const [count, setCount] = useState(0);
-
-    return (
-      &lt;div&gt;
-        &lt;h1&gt;Counter: {count}&lt;/h1&gt;
-        &lt;button onClick={() => setCount(count + 1)}&gt;+1&lt;/button&gt;
-      &lt;/div&gt;
-    );
-}
-
-export default App;`,
-    },
-    concepts: ['Function Components', 'useState', 'useEffect', 'Custom Hooks'],
-    practiceProblems: [
-      {
-        title: 'Todo List',
-        description: 'Build a todo list with add, toggle, and remove functionality.',
-        starterCode: {
-          react: `// Todo List Practice
-import React, { useState } from 'react';
-
-function TodoList() {
-    const [todos, setTodos] = useState([]);
-    const [input, setInput] = useState('');
-
-    const addTodo = () => {
-        if (!input.trim()) return;
-        setTodos([...todos, { id: Date.now(), text: input }]);
-        setInput('');
-    };
-
-    return (
-      &lt;div&gt;
-        &lt;input
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder="Add a todo"
-        /&gt;
-        &lt;button onClick={addTodo}&gt;Add&lt;/button&gt;
-        &lt;ul&gt;
-            {todos.map((todo) => (
-              &lt;li key={todo.id}&gt;{todo.text}&lt;/li&gt;
-            ))
-        &lt;/ul&gt;
-      &lt;/div&gt;
-    );
-}
-
-export default TodoList;`,
-        },
-      },
-    ],
-  },
-  'nextjs': {
-    id: 'nextjs',
-    title: 'Next.js',
-    description: 'App router, SSR, API routes',
-    difficulty: 'Intermediate',
-    content: `
-      <h2>Next.js App Router</h2>
-      <p>Build full-stack applications with Next.js 14.</p>
-
-      <h3>Page Component</h3>
-      <pre><code>// app/page.tsx
-export default function HomePage() {
-    return &lt;h1&gt;Welcome to Code Yaar&lt;/h1&gt;;
-}
-
-// app/about/page.tsx
-export default function AboutPage() {
-    return &lt;p&gt;About this tutorial&lt;/p&gt;;
-}</code></pre>
-
-      <h3>Server Component</h3>
-      <pre><code>// app/products.tsx
-export default function ProductsPage() {
-    // Data fetching happens automatically
-    const products = await getProducts();
-    return (&lt;ul&gt;{
-        products.map(product => (&lt;li key={product.id}&gt;{product.name}&lt;/li&gt;))
-    }&lt;/ul&gt;);
-}
-
-// API Route
-// app/api/hello/route.ts
-export async function GET() {
-    return new Response(JSON.stringify({ message: "Hello!" }), {
-        headers: { "Content-Type": "application/json" }
-    });
-}</code></pre>
-
-      <h3>Data Fetching</h3>
-      <pre><code>// app/dashboard/page.tsx
-import { useSearchParams } from 'next/navigation';
-
-export default function DashboardPage() {
-    const searchParams = useSearchParams();
-    const query = searchParams.get('q') || '';
-
-    // Fetch data based on query
-    const results = await fetch(`/api/search?q=${query}`);
-    const data = await results.json();
-
-    return (
-      &lt;div&gt;
-        &lt;h1&gt;Search Results&lt;/h1&gt;
-        &lt;p&gt;Query: {query}&lt;/p&gt;
-        &lt;ul&gt;{
-            data.results.map(result => (&lt;li key={result.id}&gt;{result.title}&lt;/li&gt;))
-        }&lt;/ul&gt;
-      &lt;/div&gt;
-    );
-}</code></pre>
-    `,
-    starterCode: {
-      next: `// Next.js Practice
-import { Suspense } from 'react';
-
-export default function Page() {
-    return (
-      &lt;Suspense fallback={"Loading..."}&gt;
-        &lt;h1&gt;Hello, Next.js!&lt;/h1&gt;
-      &lt;/Suspense&gt;
-}`,
-    },
-    concepts: ['App Router', 'Server Components', 'Routing', 'API Routes', 'Data Fetching'],
-    practiceProblems: [
-      {
-        title: 'API Route',
-        description: 'Create an API route that returns the current time.',
-        starterCode: {
-          next: `// app/api/time/route.ts
-export async function GET() {
-    // TODO: Return current time as JSON
-    return new Response(JSON.stringify({}), {
-        headers: { "Content-Type": "application/json" }
-    });
-}`,
-        },
-      },
-    ],
-  },
-  'calculator': {
-    id: 'calculator',
-    title: 'Build a Calculator',
-    description: 'Python GUI or Web calculator',
-    difficulty: 'Beginner',
-    content: `
-      <h2>Build a Calculator</h2>
-      <p>Create a calculator with basic arithmetic operations.</p>
-
-      <h3>Python GUI (Tkinter)</h3>
-      <pre><code>import tkinter as tk
-from tkinter import messagebox
-
-def on_click(char):
-    entry.insert(tk.END, char)
-
-def calculate():
-    try:
-        result = eval(entry.get())
-        entry.delete(0, tk.END)
-        entry.insert(tk.END, str(result))
-    except:
-        messagebox.showerror("Error", "Invalid expression")
-
-root = tk.Tk()
-root.title("Calculator")
-root.geometry("300x400")
-
-entry = tk.Entry(root, font=('Arial', 20))
-entry.pack(fill=tk.BOTH, padx=10, pady=10)
-
-buttons = ['7', '8', '9', '/', '4', '5', '6', '*', '1', '2', '3', '-', 'C', '0', '=', '+']
-row = 1
-col = 0
-for btn in buttons:
-    if col > 3:
-        col = 0
-        row += 1
-    tk.Button(root, text=btn, width=5, height=2,
-              command=lambda b=btn: on_click(b) if b != '=' else calculate()).grid(row=row, column=col)
-    col += 1
-
-root.mainloop()</code></pre>
-
-      <h3>Web Calculator (HTML/CSS/JS)</h3>
-      <pre><code>&lt;!DOCTYPE html&gt;
-&lt;html lang="en"&gt;
-&lt;head&gt;
-    &lt;meta charset="UTF-8"&gt;
-    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
-    &lt;title&gt;Calculator&lt;/title&gt;
-    &lt;style&gt;
-        .calc { width: 300px; }
-        .display { width: 100%; height: 50px; font-size: 24px; margin-bottom: 10px; }
-        .buttons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
-        .button { padding: 10px; font-size: 18px; }
-    &lt;/style&gt;
-&lt;/head&gt;
-&lt;body class="calc"&gt;
-    &lt;input type="text" class="display" readonly /&gt;
-    &lt;div class="buttons"&gt;
-        &lt;button&gt;7&lt;/button&gt;
-        &lt;button&gt;8&lt;/button&gt;
-        &lt;button&gt;9&lt;/button&gt;
-        &lt;button&gt;/&lt;/button&gt;
-        &lt;button&gt;4&lt;/button&gt;
-        &lt;button&gt;5&lt;/button&gt;
-        &lt;button&gt;6&lt;/button&gt;
-        &lt;button&gt;*&lt;/button&gt;
-        &lt;button&gt;1&lt;/button&gt;
-        &lt;button&gt;2&lt;/button&gt;
-        &lt;button&gt;3&lt;/button&gt;
-        &lt;button&gt;-&lt;/button&gt;
-        &lt;button&gt;C&lt;/button&gt;
-        &lt;button&gt;0&lt;/button&gt;
-        &lt;button&gt;=&lt;/button&gt;
-        &lt;button&gt;+&lt;/button&gt;
-    &lt;/div&gt;
-    &lt;script&gt;
-        const display = document.querySelector('.display');
-        let current = '';
-        document.querySelectorAll('.button').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const value = btn.textContent;
-                if (value === 'C') {
-                    current = '';
-                    display.value = current;
-                } else if (value === '=') {
-                    try { display.value = eval(current); }
-                    catch { display.value = 'Error'; }
-                } else {
-                    current += value;
-                    display.value = current;
-                }
-            });
-        });
-    &lt;/script&gt;
-&lt;/body&gt;
-&lt;/html&gt;</code></pre>
-    `,
-    starterCode: {
-      python: `# Calculator Practice
-import tkinter as tk
-from tkinter import messagebox
-
-# TODO: Create a working calculator GUI
-root = tk.Tk()
-root.title("Calculator")
-entry = tk.Entry(root, font=('Arial', 20))
-entry.pack(fill=tk.BOTH, padx=10, pady=10)
-
-# TODO: Add number and operation buttons
-# buttons = ['7', '8', '9', '/', ...]
-# for btn in buttons:
-#     tk.Button(root, text=btn, ...).pack()
-
-# TODO: Implement calculate function
-def calculate():
-    try:
-        result = eval(entry.get())
-        entry.delete(0, tk.END)
-        entry.insert(tk.END, str(result))
-    except:
-        messagebox.showerror("Error", "Invalid expression")
-
-root.mainloop()`,
-      web: `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Calculator</title>
-  <style>
-    .calc { width: 300px; }
-    .display { width: 100%; height: 50px; font-size: 24px; margin-bottom: 10px; }
-    .buttons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
-    .button { padding: 10px; font-size: 18px; }
-  </style>
-</head>
-<body class="calc">
-  <input type="text" class="display" readonly />
-  <div class="buttons">
-    <button>7</button>
-    <button>8</button>
-    <button>9</button>
-    <button>/</button>
-    <button>4</button>
-    <button>5</button>
-    <button>6</button>
-    <button>*</button>
-    <button>1</button>
-    <button>2</button>
-    <button>3</button>
-    <button>-</button>
-    <button>C</button>
-    <button>0</button>
-    <button>=</button>
-    <button>+</button>
-  </div>
-  <script>
-    const display = document.querySelector('.display');
-    let current = '';
-    document.querySelectorAll('.button').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const value = btn.textContent;
-        if (value === 'C') {
-          current = '';
-          display.value = current;
-        } else if (value === '=') {
-          try { display.value = eval(current); }
-          catch { display.value = 'Error'; }
-        } else {
-          current += value;
-          display.value = current;
-        }
-      });
-    });
-  </script>
-</body>
-</html>`,
-    },
-    concepts: ['Tkinter', 'GUI Programming', 'Basic Arithmetic', 'Event Handling'],
-    practiceProblems: [
-      {
-        title: 'Scientific Calculator',
-        description: 'Add scientific functions like sin, cos, sqrt.',
-        starterCode: {
-          python: `# Scientific Calculator Practice
-import math
-import tkinter as tk
-from tkinter import messagebox
-
-root = tk.Tk()
-# TODO: Add scientific functions (sin, cos, sqrt)
-root.mainloop()`,
-        },
-      },
-    ],
-  },
-  'todo': {
-    id: 'todo',
-    title: 'Todo App',
-    description: 'Full-stack todo with CRUD',
-    difficulty: 'Intermediate',
-    content: `
-      <h2>Build a Todo App</h2>
-      <p>Create a full-stack todo application with Create, Read, Update, Delete functionality.</p>
-
-      <h3>Backend (API Routes)</h3>
-      <pre><code>// app/api/todos/route.ts
-import { NextResponse } from 'next/server';
-
-let todos = [];
-
-export async function GET() {
-    return NextResponse.json(todos);
-}
-
-export async function POST(request) {
-    const { text } = await request.json();
-    const id = Date.now().toString();
-    todos.push({ id, text, completed: false });
-    return NextResponse.json({ id, text, completed: false });
-}
-
-export async function PUT(request) {
-    const { id, completed } = await request.json();
-    todos = todos.map(t => t.id === id ? { ...t, completed } : t);
-    return NextResponse.json({ success: true });
-}
-
-export async function DELETE(request) {
-    const { id } = await request.json();
-    todos = todos.filter(t => t.id !== id);
-    return NextResponse.json({ success: true });
-}</code></pre>
-
-      <h3>Frontend (React)</h3>
-      <pre><code>import React, { useState, useEffect } from 'react';
-
-function TodoApp() {
-    const [todos, setTodos] = useState([]);
-    const [input, setInput] = useState('');
-
-    useEffect(() => {
-        fetch('/api/todos')
-            .then(res => res.json())
-            .then(setTodos);
-    }, []);
-
-    const addTodo = () => {
-        fetch('/api/todos', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ text: input })
-        });
-        setInput('');
-    };
-
-    const toggleTodo = (id) => {
-        fetch('/api/todos', {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ id, completed: !todos.find(t => t.id === id).completed })
-        });
-    };
-
-    const deleteTodo = (id) => {
-        fetch('/api/todos', {
-            method: 'DELETE',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ id })
-        });
-    };
-
-    return (
-        &lt;div&gt;
-            &lt;h1&gt;Todo App&lt;/h1&gt;
-            &lt;input
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                placeholder="What needs to be done?"
-            /&gt;
-            &lt;button onClick={addTodo}&gt;Add&lt;/button&gt;
-            &lt;ul&gt;
-                {todos.map((todo) => (
-                    &lt;li key={todo.id}&gt;
-                        &lt;input
-                            type="checkbox"
-                            checked={todo.completed}
-                            onChange={() => toggleTodo(todo.id)}
-                        /&gt;
-                        {todo.text}
-                        &lt;button onClick={() => deleteTodo(todo.id)}&gt;Delete&lt;/button&gt;
-                    &lt;/li&gt;
-                ))}
-            &lt;/ul&gt;
-        &lt;/div&gt;
-    );
-}
-
-export default TodoApp;</code></pre>
-    `,
-    starterCode: {
-      next: `// Todo App Practice
-import React, { useState, useEffect } from 'react';
-
-function TodoApp() {
-    const [todos, setTodos] = useState([]);
-    const [input, setInput] = useState('');
-
-    useEffect(() => {
-        // TODO: Fetch existing todos from API
-    }, []);
-
-    const addTodo = () => {
-        // TODO: Post new todo to API
-    };
-
-    return (
-        &lt;div&gt;
-            &lt;h1&gt;Todo App&lt;/h1&gt;
-            &lt;input
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                placeholder="What needs to be done?"
-            /&gt;
-            &lt;button onClick={addTodo}&gt;Add&lt;/button&gt;
-            &lt;ul&gt;
-                {todos.map((todo) => (
-                    &lt;li key={todo.id}&gt;{todo.text}&lt;/li&gt;
-                ))}
-            &lt;/ul&gt;
-        &lt;/div&gt;
-    );
-}
-
-export default TodoApp;`,
-    },
-    concepts: ['CRUD Operations', 'State Management', 'API Integration', 'React Hooks'],
-    practiceProblems: [
-      {
-        title: 'Edit Todo',
-        description: 'Add functionality to edit existing todo items.',
-        starterCode: {
-          next: `// Edit Todo Practice
-// TODO: Add edit functionality
-// - Allow user to click on todo text to edit
-// - Save changes to API
-// - Update local state`,
-        },
-      },
-    ],
-  },
-  'weather': {
-    id: 'weather',
-    title: 'Weather Dashboard',
-    description: 'API integration, charts, geolocation',
-    difficulty: 'Intermediate',
-    content: `
-      <h2>Weather Dashboard</h2>
-      <p>Fetch weather data and display it with charts and geolocation.</p>
-
-      <h3>Geolocation & API</h3>
-      <pre><code>// Get user's location
-function getLocation() {
-    return new Promise((resolve, reject) => {
-        if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(
-                (pos) => resolve({
-                    latitude: pos.coords.latitude,
-                    longitude: pos.coords.longitude
-                }),
-                reject
-            );
-        } else {
-            reject(new Error("Geolocation not supported"));
-        }
-    });
-}
-
-// Fetch weather data
-async function getWeather(lat, lon) {
-    const response = await fetch(\`https://api.open-meteo.com/v1/forecast?latitude=\${lat}&longitude=\${lon}&current_weather=true\`);
-    const data = await response.json();
-    return data.current_weather;
-}</code></pre>
-
-      <h3>Chart with Chart.js</h3>
-      <pre><code>&lt;canvas id="weatherChart" width="400" height="200"&gt;&lt;/canvas&gt;
-&lt;script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0&gt;&lt;/script&gt;
-&lt;script&gt;
-    const ctx = document.getElementById('weatherChart').getContext('2d');
-    const weatherChart = new Chart(ctx, {
-        type: 'line',
-        data: {
-            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
-            datasets: [{
-                label: 'Temperature (°C)',
-                data: [5, 8, 12, 18, 24, 30],
-                color: 'blue',
-                fill: true
-            }]
-        },
-        options: {
-            responsive: true
-        }
-    });
-&lt;/script&gt;</code></pre>
-    `,
-    starterCode: {
-      next: `// Weather Dashboard Practice
-import React, { useState, useEffect } from 'react';
-
-function WeatherDashboard() {
-    const [weather, setWeather] = useState(null);
-    const [location, setLocation] = useState(null);
-
-    // TODO: Implement geolocation and API fetch
-    // const location = await getLocation();
-    // const weather = await getWeather(location.latitude, location.longitude);
-
-    return (
-        &lt;div&gt;
-            &lt;h1&gt;Weather Dashboard&lt;/h1&gt;
-            {location && (
-                &lt;p&gt;Location: {location.latitude}, {location.longitude}&lt;/p&gt;
-            )}
-            {weather && (
-                &lt;p&gt;Temperature: {weather.temperature}&lt;/p&gt;
-            )}
-        &lt;/div&gt;
-    );
-}
-
-export default WeatherDashboard;`,
-    },
-    concepts: ['Geolocation', 'API Integration', 'Chart.js', 'Async/Await'],
-    practiceProblems: [
-      {
-        title: '5-Day Forecast',
-        description: 'Display a 5-day weather forecast with high/low temperatures.',
-        starterCode: {
-          next: `// 5-Day Forecast Practice
-// TODO: Fetch and display 5-day forecast data`,
-        },
-      },
-    ],
-  },
-  'chat-app': {
-    id: 'chat-app',
-    title: 'Real-time Chat',
-    description: 'WebSockets, rooms, auth',
-    difficulty: 'Advanced',
-    content: `
-      <h2>Real-time Chat Application</h2>
-      <p>Build a chat app with WebSockets, rooms, and authentication.</p>
-
-      <h3>WebSocket Server</h3>
-      <pre><code>// server/chat.js
-const { Server } = require("socket.io");
-const io = new Server(3000, { cors: { origin: "*" } });
-
-io.on("connection", (socket) => {
-    console.log("User connected:", socket.id);
-
-    socket.on("join-room", (roomId) => {
-        socket.join(roomId);
-        console.log(`User joined room: ${roomId}`);
-    });
-
-    socket.on("send-message", (data) => {
-        io.to(data.roomId).emit("receive-message", {
-            user: data.user,
-            message: data.message
-        });
-    });
-
-    socket.on("disconnect", () => {
-        console.log("User disconnected:", socket.id);
-    });
-});</code></pre>
-
-      <h3>Client-Side WebSocket</h3>
-      <pre><code>&lt;script&gt;
-    const socket = io("http://localhost:3000");
-
-    socket.on("receive-message", (data) => {
-        const chatBox = document.getElementById("chat-box");
-        chatBox.innerHTML += `\`&lt;p&gt;\${data.user}: \${data.message}&lt;/p&gt;\`;
-    };
-
-    function sendMessage() {
-        const input = document.getElementById("message-input");
-        socket.emit("send-message", {
-            user: "Me",
-            message: input.value,
-            roomId: "room1"
-        });
-        input.value = "";
-    }
-&lt;/script&gt;</code></pre>
-    `,
-    starterCode: {
-      next: `// Chat App Practice
-import { useEffect } from 'react';
-
-function ChatApp() {
-    useEffect(() => {
-        // TODO: Set up WebSocket connection
-        // const socket = io("http://localhost:3000");
-
-        // TODO: Handle incoming messages
-        // socket.on("receive-message", (data) => { ... });
-
-        // TODO: Send messages form
-        // return (
-        //   &lt;div&gt;
-        //     &lt;input id="message-input" /&gt;
-        //     &lt;button onClick={() => {}&gt;Send&lt;/button&gt;
-        //     &lt;div id="chat-box"&gt;&lt;/div&gt;
-        //   &lt;/div&gt;
-        // );
-    }, []);
-
-    return (
-        &lt;div&gt;
-            &lt;h1&gt;Real-time Chat&lt;/h1&gt;
-        &lt;/div&gt;
-    );
-}
-
-export default ChatApp;`,
-    },
-    concepts: ['WebSockets', 'Rooms', 'Real-time Communication', 'Auth'],
-    practiceProblems: [
-      {
-        title: 'Private Messaging',
-        description: 'Add private 1-on-1 messaging within chat rooms.',
-        starterCode: {
-          next: `// Private Messaging Practice
-// TODO: Implement private messaging
-// - Track which room each user is in
-// - Send messages to specific users only`,
-        },
-      },
-    ],
-  },
-  'projects': {
+  'oop': {
     id: 'oop',
     title: 'OOP in Python',
     description: 'Classes, inheritance, magic methods',
@@ -1904,23 +513,128 @@ for shape in shapes:
   },
 };
 
+
+const additionalLessonContents: Record<string, LessonContent> = {
+  'dsa-arrays': {
+    id: 'arrays', title: 'Arrays & Strings', description: 'Traversal, two pointers, sliding windows', difficulty: 'Beginner',
+    content: '<h2>Arrays & Strings</h2><p>Arrays store ordered values and allow constant-time access by index. Strings are sequences of characters. Most array problems begin with a traversal, then add a pattern such as two pointers or a sliding window.</p><h3>Core patterns</h3><p><strong>Traversal:</strong> visit each element once. <strong>Two pointers:</strong> move two indexes through a sequence, often from opposite ends. <strong>Sliding window:</strong> maintain a moving range to process contiguous elements efficiently.</p><h3>Complexity</h3><p>A single traversal is usually O(n). Sorting is usually O(n log n). A sliding-window solution can often reduce a nested-loop O(n²) solution to O(n).</p>',
+    starterCode: { python: 'numbers = [2, 7, 11, 15]\ntarget = 9\n\n# Find two indices whose values add up to target\nseen = {}\nfor index, value in enumerate(numbers):\n    complement = target - value\n    if complement in seen:\n        print(seen[complement], index)\n        break\n    seen[value] = index' },
+    concepts: ['Indexing', 'Traversal', 'Two Pointers', 'Sliding Window', 'Hash Maps'],
+    practiceProblems: [{ title: 'Maximum pair sum', description: 'Given a list, find the largest sum of two distinct elements.', starterCode: { python: 'numbers = [4, 1, 9, 7, 3]\n# Find and print the maximum pair sum' } }],
+  },
+  'dsa-linked-lists': {
+    id: 'linked-lists', title: 'Linked Lists', description: 'Nodes, pointers, traversal and cycle detection', difficulty: 'Intermediate',
+    content: '<h2>Linked Lists</h2><p>A linked list is made of nodes. Each node stores a value and a reference to the next node. Unlike arrays, nodes do not need contiguous memory, but accessing the element at index k requires traversal.</p><h3>Operations</h3><p>Insertion at the head is O(1). Searching and accessing by position are O(n). Deleting a known node is efficient when you already have its predecessor.</p><h3>Fast and slow pointers</h3><p>Move one pointer by one node and another by two nodes. If a cycle exists, the pointers eventually meet. This is Floyd’s cycle detection algorithm.</p>',
+    starterCode: { python: 'class Node:\n    def __init__(self, value):\n        self.value = value\n        self.next = None\n\nhead = Node(10)\nhead.next = Node(20)\nhead.next.next = Node(30)\n\ncurrent = head\nwhile current:\n    print(current.value)\n    current = current.next' },
+    concepts: ['Node', 'Head and Tail', 'Insertion', 'Deletion', 'Floyd Cycle Detection'],
+    practiceProblems: [{ title: 'Count nodes', description: 'Traverse a linked list and return the number of nodes.', starterCode: { python: '# Implement count_nodes(head)\ndef count_nodes(head):\n    count = 0\n    current = head\n    # TODO: traverse the list\n    return count' } }],
+  },
+  'dsa-stacks-queues': {
+    id: 'stacks-queues', title: 'Stacks & Queues', description: 'LIFO, FIFO and common applications', difficulty: 'Intermediate',
+    content: '<h2>Stacks & Queues</h2><p>A stack follows LIFO: last in, first out. A queue follows FIFO: first in, first out. Both are abstract data types used to control the order in which work is processed.</p><h3>Applications</h3><p>Stacks are useful for undo operations, expression parsing, recursion simulation and balanced brackets. Queues are useful for scheduling, breadth-first search and producer-consumer workflows.</p><h3>Complexity</h3><p>Push/pop and enqueue/dequeue should be O(1) with an appropriate implementation.</p>',
+    starterCode: { python: 'def is_balanced(text):\n    pairs = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}\n    stack = []\n    for char in text:\n        if char in \"([{\":\n            stack.append(char)\n        elif char in pairs:\n            if not stack or stack.pop() != pairs[char]:\n                return False\n    return not stack\n\nprint(is_balanced(\"{[()] }\"))' },
+    concepts: ['LIFO', 'FIFO', 'Push and Pop', 'Enqueue and Dequeue', 'Monotonic Stack'],
+    practiceProblems: [{ title: 'Valid parentheses', description: 'Use a stack to check whether brackets are correctly nested.', starterCode: { python: 'def is_valid(text):\n    stack = []\n    # TODO: validate (), [] and {}\n    return not stack\n\nprint(is_valid(\"([])\"))' } }],
+  },
+  'dsa-trees': {
+    id: 'trees', title: 'Trees & BST', description: 'Tree traversal, binary search trees and heaps', difficulty: 'Intermediate',
+    content: '<h2>Trees & Binary Search Trees</h2><p>A tree is a hierarchical structure of nodes. A binary tree gives each node at most two children. In a binary search tree, values in the left subtree are smaller and values in the right subtree are larger than the node.</p><h3>Traversals</h3><p>Preorder visits node-left-right, inorder visits left-node-right, and postorder visits left-right-node. Inorder traversal of a BST produces sorted values.</p><h3>Complexity</h3><p>Search, insert and delete are O(h), where h is tree height. A balanced tree has O(log n) height; a skewed tree can degrade to O(n).</p>',
+    starterCode: { python: 'class Node:\n    def __init__(self, value):\n        self.value = value\n        self.left = None\n        self.right = None\n\ndef inorder(node):\n    if node is None:\n        return\n    inorder(node.left)\n    print(node.value)\n    inorder(node.right)\n\nroot = Node(8)\nroot.left = Node(3)\nroot.right = Node(10)\ninorder(root)' },
+    concepts: ['Root and Leaf', 'Height', 'Preorder', 'Inorder', 'Postorder', 'BST'],
+    practiceProblems: [{ title: 'Tree height', description: 'Write a recursive function that returns the maximum number of nodes on a root-to-leaf path.', starterCode: { python: 'def height(node):\n    if node is None:\n        return 0\n    # TODO: return 1 + max(left height, right height)\n    return 0' } }],
+  },
+  'dsa-graphs': {
+    id: 'graphs', title: 'Graphs', description: 'BFS, DFS, shortest paths and spanning trees', difficulty: 'Advanced',
+    content: '<h2>Graphs</h2><p>A graph contains vertices and edges. It can be directed or undirected, weighted or unweighted. An adjacency list stores each vertex’s neighbours and is usually space-efficient for sparse graphs.</p><h3>BFS and DFS</h3><p>Breadth-first search uses a queue and explores level by level. Depth-first search uses recursion or an explicit stack to explore as far as possible before backtracking.</p><h3>Weighted graphs</h3><p>Dijkstra’s algorithm finds shortest paths with non-negative edge weights. Minimum spanning tree algorithms such as Prim’s and Kruskal’s connect all vertices with minimum total edge weight.</p>',
+    starterCode: { python: 'from collections import deque\n\ngraph = {\"A\": [\"B\", \"C\"], \"B\": [\"A\", \"D\"], \"C\": [\"A\"], \"D\": [\"B\"]}\n\ndef bfs(start):\n    visited = {start}\n    queue = deque([start])\n    while queue:\n        node = queue.popleft()\n        print(node)\n        for neighbour in graph[node]:\n            if neighbour not in visited:\n                visited.add(neighbour)\n                queue.append(neighbour)\n\nbfs(\"A\")' },
+    concepts: ['Vertices', 'Edges', 'Adjacency List', 'BFS', 'DFS', 'Dijkstra', 'MST'],
+    practiceProblems: [{ title: 'Count connected nodes', description: 'Use DFS or BFS to count how many vertices are reachable from a start vertex.', starterCode: { python: 'def reachable_count(graph, start):\n    visited = set()\n    # TODO: traverse from start\n    return len(visited)' } }],
+  },
+  'dsa-dynamic-programming': {
+    id: 'dynamic-programming', title: 'Dynamic Programming', description: 'Memoization, tabulation and overlapping subproblems', difficulty: 'Advanced',
+    content: '<h2>Dynamic Programming</h2><p>Dynamic programming (DP) solves problems by combining solutions to smaller subproblems. It is useful when subproblems overlap and the problem has optimal substructure.</p><h3>Two approaches</h3><p>Memoization is top-down: use recursion and cache computed results. Tabulation is bottom-up: fill a table from base cases toward the final answer.</p><h3>Design checklist</h3><p>Define the state, write the transition, identify base cases, choose an evaluation order, and determine the answer location. Then analyze the number of states and work per state.</p>',
+    starterCode: { python: 'def fibonacci(n):\n    if n <= 1:\n        return n\n    dp = [0] * (n + 1)\n    dp[1] = 1\n    for i in range(2, n + 1):\n        dp[i] = dp[i - 1] + dp[i - 2]\n    return dp[n]\n\nprint(fibonacci(10))' },
+    concepts: ['State', 'Transition', 'Base Case', 'Memoization', 'Tabulation', 'Optimal Substructure'],
+    practiceProblems: [{ title: 'Climbing stairs', description: 'Count the ways to reach step n when you can climb one or two steps at a time.', starterCode: { python: 'def climb_stairs(n):\n    # TODO: implement a DP solution\n    return 0\n\nprint(climb_stairs(5))' } }],
+  },
+  'web-html-css': {
+    id: 'html-css', title: 'HTML & CSS', description: 'Semantic HTML, layout and responsive styling', difficulty: 'Beginner',
+    content: '<h2>HTML & CSS</h2><p>HTML describes the structure and meaning of a page. Use semantic elements such as header, nav, main, section, article and footer. CSS controls presentation: typography, spacing, color, layout and responsive behaviour.</p><h3>Layout</h3><p>Flexbox is suited to one-dimensional alignment. CSS Grid is suited to two-dimensional layouts. Use responsive breakpoints and flexible units so content adapts to small screens.</p><h3>Accessibility</h3><p>Associate labels with form controls, provide meaningful alt text, maintain contrast, and preserve keyboard focus indicators.</p><p>The editor below is configured for JavaScript execution; use it for small logic exercises while using the examples above to study HTML and CSS syntax.</p>',
+    starterCode: { javascript: 'const profile = {\n  name: \"Code Sathi\",\n  role: \"Learning platform\",\n  theme: \"dark\"\n};\n\n// Practice: build a data model for a responsive profile card.\nconsole.log(profile);' },
+    concepts: ['Semantic HTML', 'Forms', 'Flexbox', 'CSS Grid', 'Media Queries', 'Accessibility'],
+    practiceProblems: [{ title: 'Responsive card data', description: 'Create an object containing the title, description and action label for a card, then print each field.', starterCode: { javascript: 'const card = {\n  title: \"My first card\",\n  description: \"A responsive component\",\n  action: \"Learn more\"\n};\n// TODO: print each property' } }],
+  },
+  'web-javascript': {
+    id: 'javascript', title: 'JavaScript Fundamentals', description: 'ES6+, functions, arrays, DOM and async', difficulty: 'Beginner',
+    content: '<h2>JavaScript Fundamentals</h2><p>JavaScript is a dynamic language used in browsers and on servers. Modern JavaScript uses const and let, arrow functions, template literals, destructuring, modules and array methods.</p><h3>Asynchronous JavaScript</h3><p>Promises represent work that may finish later. async/await provides readable syntax for promise-based code. Always handle rejected promises with try/catch.</p><h3>DOM</h3><p>In a browser, the Document Object Model represents the page as nodes. Query elements, update text and attributes, and register event listeners. Avoid inserting untrusted strings with innerHTML.</p>',
+    starterCode: { javascript: 'const scores = [72, 91, 84, 65, 98];\nconst passing = scores.filter(score => score >= 70);\nconst average = scores.reduce((sum, score) => sum + score, 0) / scores.length;\n\nconsole.log(\"Passing:\", passing);\nconsole.log(\"Average:\", average);' },
+    concepts: ['const and let', 'Arrow Functions', 'Array Methods', 'Promises', 'async/await', 'DOM Events'],
+    practiceProblems: [{ title: 'Filter passing scores', description: 'Return only scores greater than or equal to 40 and calculate their average.', starterCode: { javascript: 'const scores = [28, 55, 72, 39, 91];\n// TODO: filter passing scores and calculate the average' } }],
+  },
+  'web-react': {
+    id: 'react', title: 'React', description: 'Components, props, state, effects and composition', difficulty: 'Intermediate',
+    content: '<h2>React</h2><p>React builds interfaces from reusable components. Props pass data from parent to child. State stores values that change over time and trigger re-renders.</p><h3>Hooks</h3><p>useState manages local state. useEffect synchronizes a component with external systems and must declare reactive dependencies. useMemo and useCallback are performance tools, not defaults for every value or function.</p><h3>Good practices</h3><p>Keep components focused, use stable keys for lists, avoid mutating state, and lift state only when multiple components need to share it.</p>',
+    starterCode: { javascript: 'function Counter(initialValue = 0) {\n  let count = initialValue;\n  return {\n    increment() { count += 1; return count; },\n    value() { return count; }\n  };\n}\n\nconst counter = Counter();\nconsole.log(counter.increment());\nconsole.log(counter.increment());' },
+    concepts: ['Components', 'Props', 'State', 'useEffect', 'useMemo', 'Keys'],
+    practiceProblems: [{ title: 'Model a counter', description: 'Create a counter model with increment, decrement and reset methods.', starterCode: { javascript: 'function createCounter() {\n  let count = 0;\n  return {\n    // TODO: increment, decrement, reset and getValue\n  };\n}' } }],
+  },
+  'web-nextjs': {
+    id: 'nextjs', title: 'Next.js', description: 'App Router, rendering, routes and API handlers', difficulty: 'Intermediate',
+    content: '<h2>Next.js</h2><p>Next.js is a React framework. The App Router maps folders and files under app to routes. page files render route content, layout files share UI, and route handlers implement HTTP endpoints.</p><h3>Rendering</h3><p>Server Components render on the server by default. Add the use client directive when a component needs state, effects, event handlers or browser APIs. Keep secrets and privileged API calls on the server.</p><h3>Navigation and loading</h3><p>Use Link for client navigation, loading files for route-level loading UI, error boundaries for recoverable errors, and not-found handling for missing resources.</p>',
+    starterCode: { javascript: 'const routeExamples = [\n  { file: \"app/page.tsx\", route: \"/\" },\n  { file: \"app/learn/page.tsx\", route: \"/learn\" },\n  { file: \"app/api/chat/route.ts\", route: \"/api/chat\" }\n];\n\nfor (const route of routeExamples) {\n  console.log(`${route.route} -> ${route.file}`);\n}' },
+    concepts: ['App Router', 'Server Components', 'Client Components', 'Layouts', 'Route Handlers', 'Suspense'],
+    practiceProblems: [{ title: 'Map routes', description: 'Create a route table and print the path for each page file.', starterCode: { javascript: 'const pages = [\"app/page.tsx\", \"app/about/page.tsx\"];\n// TODO: convert each file path into a route' } }],
+  },
+  'projects-calculator': {
+    id: 'calculator', title: 'Build a Calculator', description: 'Input handling, operations and validation', difficulty: 'Beginner',
+    content: '<h2>Build a Calculator</h2><p>A calculator project combines input parsing, state, arithmetic operations and validation. Separate the calculation logic from the user interface so it can be tested independently.</p><h3>Implementation plan</h3><p>Represent the current value, pending operator and previous value. Validate division by zero and malformed input. Add tests for each operation and edge cases such as decimals and negative values.</p>',
+    starterCode: { python: 'def calculate(a, operator, b):\n    if operator == \"+\": return a + b\n    if operator == \"-\": return a - b\n    if operator == \"*\": return a * b\n    if operator == \"/\":\n        if b == 0:\n            raise ValueError(\"Cannot divide by zero\")\n        return a / b\n    raise ValueError(\"Unknown operator\")\n\nprint(calculate(12, \"+\", 8))' },
+    concepts: ['Input Validation', 'Functions', 'State', 'Arithmetic', 'Edge Cases', 'Testing'],
+    practiceProblems: [{ title: 'Add exponent support', description: 'Extend the calculator to support the ** operator.', starterCode: { python: 'def calculate(a, operator, b):\n    # TODO: add +, -, *, / and **\n    pass' } }],
+  },
+  'projects-todo': {
+    id: 'todo', title: 'Todo App', description: 'CRUD operations and persistent data', difficulty: 'Intermediate',
+    content: '<h2>Build a Todo App</h2><p>A todo app teaches CRUD: create, read, update and delete. Each task should have a stable ID, title and completion state.</p><h3>Data flow</h3><p>Keep the task list as the source of truth. Add tasks with unique IDs, update a task by ID, and remove tasks without mutating the original array. Persist data only after validating the stored shape.</p>',
+    starterCode: { python: 'tasks = []\n\ndef add_task(title):\n    tasks.append({\"id\": len(tasks) + 1, \"title\": title, \"completed\": False})\n\ndef complete_task(task_id):\n    for task in tasks:\n        if task[\"id\"] == task_id:\n            task[\"completed\"] = True\n            return True\n    return False\n\nadd_task(\"Study arrays\")\ncomplete_task(1)\nprint(tasks)' },
+    concepts: ['CRUD', 'Stable IDs', 'State Updates', 'Filtering', 'Persistence', 'Validation'],
+    practiceProblems: [{ title: 'Add task deletion', description: 'Implement a function that removes a task by ID and reports whether it existed.', starterCode: { python: 'def delete_task(tasks, task_id):\n    # TODO: return a list without the matching task\n    return tasks' } }],
+  },
+  'projects-weather': {
+    id: 'weather', title: 'Weather Dashboard', description: 'API requests, JSON and error states', difficulty: 'Intermediate',
+    content: '<h2>Weather Dashboard</h2><p>A weather dashboard fetches data from an external API and displays a useful summary. The main skills are HTTP requests, JSON parsing, loading states, error handling and units.</p><h3>Reliable API usage</h3><p>Check response.ok before parsing data, handle network failures, validate fields, and avoid exposing private API keys in browser code. Use a server route when a provider requires a secret key.</p>',
+    starterCode: { python: 'weather = {"city": "Jammu", "temperature_c": 24, "humidity": 55, "condition": "Clear"}\nprint(weather["city"], weather["temperature_c"])' },
+    concepts: ['HTTP', 'JSON', 'API Keys', 'Loading State', 'Error Handling', 'Units'],
+    practiceProblems: [{ title: 'Convert temperature', description: 'Convert Celsius to Fahrenheit and format a weather summary.', starterCode: { python: 'def to_fahrenheit(celsius):\n    # TODO: convert Celsius to Fahrenheit\n    return 0\n\nprint(to_fahrenheit(25))' } }],
+  },
+  'projects-chat-app': {
+    id: 'chat-app', title: 'Real-time Chat', description: 'Messages, rooms, identity and live updates', difficulty: 'Advanced',
+    content: '<h2>Real-time Chat</h2><p>A chat application needs users, rooms, messages and real-time delivery. Model messages with an ID, room ID, sender ID, content and timestamp.</p><h3>Architecture</h3><p>Authenticate users, authorize room membership, validate message length, persist messages, and broadcast updates. Handle reconnects by loading messages after the last known timestamp or cursor.</p><h3>Safety</h3><p>Never trust client-supplied sender IDs. Derive identity from the authenticated session, enforce room access on the server, and render message content as text or sanitized Markdown.</p>',
+    starterCode: { python: 'from datetime import datetime, timezone\n\nmessages = []\n\ndef send_message(room_id, sender_id, text):\n    if not text.strip() or len(text) > 2000:\n        raise ValueError(\"Message must contain 1-2000 characters\")\n    message = {\n        \"room_id\": room_id,\n        \"sender_id\": sender_id,\n        \"text\": text,\n        \"created_at\": datetime.now(timezone.utc).isoformat()\n    }\n    messages.append(message)\n    return message\n\nprint(send_message(\"general\", \"user-1\", \"Hello!\"))' },
+    concepts: ['WebSockets', 'Rooms', 'Authentication', 'Authorization', 'Message History', 'Reconnects'],
+    practiceProblems: [{ title: 'Validate chat messages', description: 'Reject empty messages and messages longer than 2000 characters.', starterCode: { python: 'def validate_message(text):\n    # TODO: return True only for 1-2000 non-whitespace characters\n    return False' } }],
+  },
+};
+
 export default function LessonPage() {
   const params = useParams();
-  const router = useRouter();
   const category = params.category as string;
   const lessonId = params.lesson as string;
 
-  const [language, setLanguage] = useState<LanguageId>('python');
+  const [language, setLanguage] = useState<LanguageId>(category === 'web' ? 'javascript' : 'python');
   const [code, setCode] = useState('');
   const [output, setOutput] = useState<string | undefined>();
   const [error, setError] = useState<string | undefined>();
   const [running, setRunning] = useState(false);
   const [activeTab, setActiveTab] = useState<'learn' | 'practice' | 'chat'>('learn');
 
-  const { setCodeContext, setMode, addMessage, recordArenaAttempt } = useYaarStore();
+  const { setMode, addMessage, completeLesson, progress } = useYaarStore();
 
   const lessonKey = `${category}-${lessonId}`;
-  const lesson = lessonContents[lessonKey];
+  const lesson = lessonContents[lessonKey] ?? lessonContents[lessonId] ?? additionalLessonContents[lessonKey];
+
+  useEffect(() => {
+    setLanguage(category === 'web' ? 'javascript' : 'python');
+  }, [category]);
 
   useEffect(() => {
     const starterCode = lesson?.starterCode[language] || '';
@@ -2004,6 +718,19 @@ export default function LessonPage() {
             </div>
 
             <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => completeLesson(lessonKey)}
+                disabled={Boolean(progress[lessonKey]?.completed)}
+                className={cn(
+                  'px-3 py-1.5 rounded-lg text-sm font-medium border transition-colors',
+                  progress[lessonKey]?.completed
+                    ? 'bg-green-500/10 text-green-600 border-green-500/30 cursor-default'
+                    : 'bg-primary text-primary-foreground border-primary hover:bg-primary/90'
+                )}
+              >
+                {progress[lessonKey]?.completed ? 'Completed' : 'Mark complete'}
+              </button>
               <span className={cn(
                 'px-2 py-0.5 rounded text-xs font-medium border',
                 lesson.difficulty === 'Beginner' && 'bg-green-500/20 text-green-400 border-green-500/30',
@@ -2155,15 +882,39 @@ export default function LessonPage() {
           {/* Tab Content */}
           <div className="flex-1 flex min-h-0">
             {activeTab === 'learn' && (
-              <div className="flex-1 p-6 overflow-y-auto">
-                <div className="max-w-2xl mx-auto">
-                  <div className="text-center py-12 text-muted-foreground">
-                    <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-primary/10 flex items-center justify-center">
-                      <span className="text-2xl">📚</span>
+              <div className="flex-1 p-6 overflow-y-auto lg:hidden">
+                <div className="max-w-2xl mx-auto space-y-6">
+                  <div className="prose prose-sm dark:prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: lesson.content }} />
+                  <section>
+                    <h2 className="text-lg font-semibold mb-3">Key Concepts</h2>
+                    <div className="flex flex-wrap gap-2">
+                      {lesson.concepts.map((concept) => (
+                        <span key={concept} className="px-3 py-1 rounded-full bg-primary/10 text-primary text-sm font-medium">{concept}</span>
+                      ))}
                     </div>
-                    <h2 className="text-xl font-semibold mb-2">Read the lesson on the left</h2>
-                    <p>Use the practice tab to write and test code as you learn.</p>
-                  </div>
+                  </section>
+                  {lesson.practiceProblems.length > 0 && (
+                    <section>
+                      <h2 className="text-lg font-semibold mb-3">Practice Problems</h2>
+                      <div className="space-y-3">
+                        {lesson.practiceProblems.map((problem, index) => (
+                          <div key={index} className="p-4 bg-muted/50 rounded-lg border">
+                            <h3 className="font-medium mb-1">{problem.title}</h3>
+                            <p className="text-sm text-muted-foreground mb-2">{problem.description}</p>
+                            <button
+                              onClick={() => {
+                                setCode(problem.starterCode[language] || '');
+                                setActiveTab('practice');
+                              }}
+                              className="text-sm text-primary hover:underline"
+                            >
+                              Try this problem →
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    </section>
+                  )}
                 </div>
               </div>
             )}

@@ -1,11 +1,10 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 
 export function ScrollReset() {
   const pathname = usePathname();
-  const searchParams = useSearchParams();
   const isInitialMount = useRef(true);
 
   useEffect(() => {
@@ -17,7 +16,7 @@ export function ScrollReset() {
 
     // Reset scroll position to top on route change (but not initial mount)
     window.scrollTo(0, 0);
-  }, [pathname, searchParams]);
+  }, [pathname]);
 
   // Disable browser's automatic scroll restoration on mount
   useEffect(() => {

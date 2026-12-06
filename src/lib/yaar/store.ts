@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { arenaProblems } from '@/lib/arena/problems';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import type {
   YaarMode,
@@ -71,7 +72,7 @@ export const useYaarStore = create<YaarStore>()(
         acceptanceRate: 0,
         lastActivity: undefined,
       },
-      sidebarOpen: true,
+      sidebarOpen: false,
       hinglishLevel: 'medium',
       voiceEnabled: true,
 
@@ -192,9 +193,8 @@ export const useYaarStore = create<YaarStore>()(
           const solvedCount = Object.values(state.arenaProgress).filter((p: ArenaProblemProgress) => p.solved).length + (passed && !existing?.solved ? 1 : 0);
           const attemptedCount = Object.keys(state.arenaProgress).length + (!existing ? 1 : 0);
 
-          // Get problem to update difficulty/topic counts
-          const { arenaProblems } = require('@/lib/arena/problems');
-          const problem = arenaProblems.find((p: { id: string }) => p.id === problemId);
+          // Get problem metadata to update difficulty/topic counts.
+          const problem = arenaProblems.find((p) => p.id === problemId);
 
           const newSolvedByDifficulty = {
             easy: state.arenaStats.solvedByDifficulty.easy,

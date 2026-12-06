@@ -21,7 +21,6 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const [initialized, setInitialized] = useState(false);
 
   const supabase = getSupabaseClient();
 
@@ -36,14 +35,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (mounted) {
           setUser(session?.user ?? null);
           setLoading(false);
-          setInitialized(true);
         }
       } catch (error) {
         console.error('Error getting initial session:', error);
         if (mounted) {
           setUser(null);
           setLoading(false);
-          setInitialized(true);
         }
       }
     };
@@ -56,10 +53,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } = supabase.auth.onAuthStateChange((_event: string, session: Session | null) => {
       if (mounted) {
         setUser(session?.user ?? null);
-        // Only set loading to false after initial load is complete
-        if (initialized) {
-          setLoading(false);
-        }
+        setLoading(false);
       }
     });
 
@@ -67,7 +61,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       mounted = false;
       subscription.unsubscribe();
     };
-  }, [supabase, initialized]);
+  }, [supabase]);
 
   const signInWithGoogle = async () => {
     const { error } = await supabase.auth.signInWithOAuth({

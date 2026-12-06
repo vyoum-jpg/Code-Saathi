@@ -4,7 +4,8 @@ import { NextRequest, NextResponse } from 'next/server';
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get('code');
-  const next = searchParams.get('next') ?? '/login?mode=reset-password';
+  const requestedNext = searchParams.get('next') ?? '/login?mode=reset-password';
+  const next = requestedNext.startsWith('/') && !requestedNext.startsWith('//') ? requestedNext : '/login?mode=reset-password';
 
   if (code) {
     const response = NextResponse.redirect(`${origin}${next}`);

@@ -64,10 +64,7 @@ This is a basic problem to get you started with input/output operations in progr
       { input: '0 0', expectedOutput: '0', description: 'Zero values' },
       { input: '1000 1000', expectedOutput: '2000', description: 'Maximum constraint' },
     ],
-    hiddenTestCases: [
-      { input: '-1000 -1000', expectedOutput: '-2000', description: 'Minimum constraint' },
-      { input: '42 58', expectedOutput: '100', description: 'Random values' },
-    ],
+    hiddenTestCases: [], // Hidden tests are served only by the server API.
     starterCode: {
       python: `def solve():
     # Read two integers from input
@@ -116,10 +113,7 @@ An even number is divisible by 2 (remainder 0), while an odd number has remainde
       { input: '0', expectedOutput: 'Even', description: 'Zero is even' },
       { input: '-3', expectedOutput: 'Odd', description: 'Negative odd' },
     ],
-    hiddenTestCases: [
-      { input: '-4', expectedOutput: 'Even', description: 'Negative even' },
-      { input: '1000000000', expectedOutput: 'Even', description: 'Large even' },
-    ],
+    hiddenTestCases: [], // Hidden tests are served only by the server API.
     starterCode: {
       python: `def solve():
     n = int(input())
@@ -165,10 +159,7 @@ This problem tests your understanding of conditional statements and comparison o
       { input: '-1 -5 -3', expectedOutput: '-1', description: 'All negative' },
       { input: '7 7 7', expectedOutput: '7', description: 'All equal' },
     ],
-    hiddenTestCases: [
-      { input: '1000000 -1000000 0', expectedOutput: '1000000', description: 'Mixed range' },
-      { input: '3 6 6', expectedOutput: '6', description: 'Two equal max' },
-    ],
+    hiddenTestCases: [], // Hidden tests are served only by the server API.
     starterCode: {
       python: `def solve():
     a, b, c = map(int, input().split())
@@ -215,10 +206,7 @@ By definition, 0! = 1.`,
       { input: '1', expectedOutput: '1', description: 'Base case 1!' },
       { input: '3', expectedOutput: '6', description: 'Small number' },
     ],
-    hiddenTestCases: [
-      { input: '12', expectedOutput: '479001600', description: 'Maximum constraint' },
-      { input: '6', expectedOutput: '720', description: 'Medium value' },
-    ],
+    hiddenTestCases: [], // Hidden tests are served only by the server API.
     starterCode: {
       python: `def solve():
     n = int(input())
@@ -272,10 +260,7 @@ The Fibonacci sequence is defined as:
       { input: '1', expectedOutput: '1', description: 'F(1) = 1' },
       { input: '5', expectedOutput: '5', description: 'Small value' },
     ],
-    hiddenTestCases: [
-      { input: '10', expectedOutput: '55', description: 'Medium value' },
-      { input: '20', expectedOutput: '6765', description: 'Larger value' },
-    ],
+    hiddenTestCases: [], // Hidden tests are served only by the server API.
     starterCode: {
       python: `def solve():
     n = int(input())
@@ -324,10 +309,7 @@ For example, "hello" becomes "olleh".`,
       { input: 'CodeYaar', expectedOutput: 'raYaedoC', description: 'Mixed case' },
       { input: '12345', expectedOutput: '54321', description: 'Numeric string' },
     ],
-    hiddenTestCases: [
-      { input: 'racecar', expectedOutput: 'racecar', description: 'Palindrome' },
-      { input: 'Python', expectedOutput: 'nohtyP', description: 'Language name' },
-    ],
+    hiddenTestCases: [], // Hidden tests are served only by the server API.
     starterCode: {
       python: `def solve():
     s = input().strip()
@@ -377,10 +359,7 @@ A palindrome reads the same forward and backward (e.g., "racecar", "level").`,
       { input: 'a', expectedOutput: 'Yes', description: 'Single character' },
       { input: 'abba', expectedOutput: 'Yes', description: 'Even length palindrome' },
     ],
-    hiddenTestCases: [
-      { input: 'abcba', expectedOutput: 'Yes', description: 'Odd length palindrome' },
-      { input: 'abca', expectedOutput: 'No', description: 'Near palindrome' },
-    ],
+    hiddenTestCases: [], // Hidden tests are served only by the server API.
     starterCode: {
       python: `def solve():
     s = input().strip()
@@ -434,10 +413,7 @@ Consider both uppercase and lowercase vowels.`,
       { input: 'bcdfg', expectedOutput: '0', description: 'No vowels' },
       { input: 'PYTHON', expectedOutput: '1', description: 'Uppercase only' },
     ],
-    hiddenTestCases: [
-      { input: 'Code Yaar', expectedOutput: '4', description: 'With space' },
-      { input: 'AEIOUaeiou', expectedOutput: '10', description: 'All vowels both cases' },
-    ],
+    hiddenTestCases: [], // Hidden tests are served only by the server API.
     starterCode: {
       python: `def solve():
     s = input().strip().lower()
@@ -493,10 +469,7 @@ This is a fundamental array operation.`,
       { input: '1\n42', expectedOutput: '42', description: 'Single element' },
       { input: '4\n-5 -5 -5 -5', expectedOutput: '-20', description: 'All negative' },
     ],
-    hiddenTestCases: [
-      { input: '5\n1000 1000 1000 1000 1000', expectedOutput: '5000', description: 'Max values' },
-      { input: '6\n1 2 3 4 5 6', expectedOutput: '21', description: 'Sequential' },
-    ],
+    hiddenTestCases: [], // Hidden tests are served only by the server API.
     starterCode: {
       python: `def solve():
     n = int(input())
@@ -547,10 +520,7 @@ int main() {
       { input: '4\n-5 -1 -10 -3', expectedOutput: '-1', description: 'All negative' },
       { input: '5\n7 7 7 7 7', expectedOutput: '7', description: 'All equal' },
     ],
-    hiddenTestCases: [
-      { input: '3\n1000000 -1000000 0', expectedOutput: '1000000', description: 'Max constraint' },
-      { input: '7\n1 3 5 7 9 11 13', expectedOutput: '13', description: 'Odd numbers' },
-    ],
+    hiddenTestCases: [], // Hidden tests are served only by the server API.
     starterCode: {
       python: `def solve():
     n = int(input())
@@ -602,10 +572,7 @@ int main() {
       { input: '1 5\n5', expectedOutput: 'Yes', description: 'Single element match' },
       { input: '3 0\n-1 0 1', expectedOutput: 'Yes', description: 'Zero target' },
     ],
-    hiddenTestCases: [
-      { input: '6 100\n10 20 30 40 50 60', expectedOutput: 'No', description: 'Not found larger' },
-      { input: '5 7\n7 7 7 7 7', expectedOutput: 'Yes', description: 'All same as target' },
-    ],
+    hiddenTestCases: [], // Hidden tests are served only by the server API.
     starterCode: {
       python: `def solve():
     n, x = map(int, input().split())
@@ -658,10 +625,7 @@ Bubble sort repeatedly steps through the list, compares adjacent elements, and s
       { input: '1\n42', expectedOutput: '42', description: 'Single element' },
       { input: '4\n1 2 3 4', expectedOutput: '1 2 3 4', description: 'Already sorted' },
     ],
-    hiddenTestCases: [
-      { input: '7\n3 1 4 1 5 9 2', expectedOutput: '1 1 2 3 4 5 9', description: 'With duplicates' },
-      { input: '5\n-3 -1 -4 -2 -5', expectedOutput: '-5 -4 -3 -2 -1', description: 'Negative numbers' },
-    ],
+    hiddenTestCases: [], // Hidden tests are served only by the server API.
     starterCode: {
       python: `def solve():
     n = int(input())
@@ -728,10 +692,7 @@ If X is not found, return -1. Use 0-based indexing.`,
       { input: '1 5\n5', expectedOutput: '0', description: 'Single element match' },
       { input: '6 1\n1 2 3 4 5 6', expectedOutput: '0', description: 'First element' },
     ],
-    hiddenTestCases: [
-      { input: '6 6\n1 2 3 4 5 6', expectedOutput: '5', description: 'Last element' },
-      { input: '5 3\n1 3 3 3 5', expectedOutput: '1', description: 'Duplicates - first occurrence' },
-    ],
+    hiddenTestCases: [], // Hidden tests are served only by the server API.
     starterCode: {
       python: `def solve():
     n, x = map(int, input().split())
@@ -802,10 +763,7 @@ Return the indices (0-based) in ascending order. If no such pair exists, print -
       { input: '3 6\n3 3 3', expectedOutput: '0 1', description: 'Duplicate values' },
       { input: '4 10\n1 2 3 4', expectedOutput: '-1', description: 'No solution' },
     ],
-    hiddenTestCases: [
-      { input: '5 0\n-2 -1 0 1 2', expectedOutput: '0 4', description: 'Negative numbers' },
-      { input: '6 100\n10 20 30 40 50 60', expectedOutput: '3 5', description: 'Larger values' },
-    ],
+    hiddenTestCases: [], // Hidden tests are served only by the server API.
     starterCode: {
       python: `def solve():
     n, target = map(int, input().split())
@@ -872,10 +830,7 @@ A prime number is a natural number greater than 1 that has no positive divisors 
       { input: '1', expectedOutput: 'Not Prime', description: '1 is not prime' },
       { input: '2', expectedOutput: 'Prime', description: 'Smallest prime' },
     ],
-    hiddenTestCases: [
-      { input: '97', expectedOutput: 'Prime', description: 'Larger prime' },
-      { input: '100', expectedOutput: 'Not Prime', description: 'Even composite' },
-    ],
+    hiddenTestCases: [], // Hidden tests are served only by the server API.
     starterCode: {
       python: `def solve():
     n = int(input())
@@ -937,10 +892,7 @@ The GCD is the largest positive integer that divides both A and B without leavin
       { input: '100 25', expectedOutput: '25', description: 'One divides other' },
       { input: '7 7', expectedOutput: '7', description: 'Equal numbers' },
     ],
-    hiddenTestCases: [
-      { input: '1000000000 500000000', expectedOutput: '500000000', description: 'Large numbers' },
-      { input: '12345 67890', expectedOutput: '15', description: 'Medium values' },
-    ],
+    hiddenTestCases: [], // Hidden tests are served only by the server API.
     starterCode: {
       python: `def gcd(a, b):
     # TODO: Implement Euclidean algorithm
@@ -995,10 +947,7 @@ Use the relationship: LCM(a, b) = |a * b| / GCD(a, b).`,
       { input: '10 5', expectedOutput: '10', description: 'One divides other' },
       { input: '8 8', expectedOutput: '8', description: 'Equal numbers' },
     ],
-    hiddenTestCases: [
-      { input: '100 200', expectedOutput: '200', description: 'Multiple relationship' },
-      { input: '21 6', expectedOutput: '42', description: 'Medium values' },
-    ],
+    hiddenTestCases: [], // Hidden tests are served only by the server API.
     starterCode: {
       python: `def gcd(a, b):
     # TODO: Implement Euclidean algorithm
@@ -1054,10 +1003,7 @@ Binary exponentiation reduces the time complexity from O(B) to O(log B).`,
       { input: '0 5', expectedOutput: '0', description: 'Base 0' },
       { input: '3 3', expectedOutput: '27', description: 'Small values' },
     ],
-    hiddenTestCases: [
-      { input: '10 10', expectedOutput: '10000000000', description: 'Max values' },
-      { input: '2 0', expectedOutput: '1', description: 'Any^0 = 1' },
-    ],
+    hiddenTestCases: [], // Hidden tests are served only by the server API.
     starterCode: {
       python: `def power(a, b):
     # TODO: Implement binary exponentiation
@@ -1116,10 +1062,7 @@ int main() {
       { input: '7', expectedOutput: '1', description: 'Single digit' },
       { input: '1000000', expectedOutput: '7', description: 'Power of 10' },
     ],
-    hiddenTestCases: [
-      { input: '999999999', expectedOutput: '9', description: 'Max 9 digits' },
-      { input: '10', expectedOutput: '2', description: 'Two digits' },
-    ],
+    hiddenTestCases: [], // Hidden tests are served only by the server API.
     starterCode: {
       python: `def solve():
     n = int(input())
@@ -1177,10 +1120,7 @@ int main() {
       { input: '999', expectedOutput: '27', description: 'All 9s' },
       { input: '1000', expectedOutput: '1', description: 'With zeros' },
     ],
-    hiddenTestCases: [
-      { input: '987654321', expectedOutput: '45', description: 'Descending digits' },
-      { input: '5', expectedOutput: '5', description: 'Single digit' },
-    ],
+    hiddenTestCases: [], // Hidden tests are served only by the server API.
     starterCode: {
       python: `def solve():
     n = int(input())
@@ -1233,10 +1173,7 @@ For example, 12345 becomes 54321. Leading zeros are dropped.`,
       { input: '0', expectedOutput: '0', description: 'Zero' },
       { input: '5', expectedOutput: '5', description: 'Single digit' },
     ],
-    hiddenTestCases: [
-      { input: '120030', expectedOutput: '30021', description: 'With internal zeros' },
-      { input: '987654321', expectedOutput: '123456789', description: 'Max range' },
-    ],
+    hiddenTestCases: [], // Hidden tests are served only by the server API.
     starterCode: {
       python: `def solve():
     n = int(input())
@@ -1305,10 +1242,7 @@ FizzBuzz`,
       { input: '1', expectedOutput: '1', description: 'N=1' },
       { input: '15', expectedOutput: '1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz', description: 'Full example' },
     ],
-    hiddenTestCases: [
-      { input: '30', expectedOutput: '1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz\n16\n17\nFizz\n19\nBuzz\nFizz\n22\n23\nFizz\nBuzz\n26\nFizz\n28\n29\nFizzBuzz', description: 'Up to 30' },
-      { input: '10', expectedOutput: '1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz', description: 'Up to 10' },
-    ],
+    hiddenTestCases: [], // Hidden tests are served only by the server API.
     starterCode: {
       python: `def solve():
     n = int(input())
@@ -1378,10 +1312,7 @@ For N = 5:
       { input: '5', expectedOutput: '*\n**\n***\n****\n*****', description: 'Five lines' },
       { input: '2', expectedOutput: '*\n**', description: 'Two lines' },
     ],
-    hiddenTestCases: [
-      { input: '4', expectedOutput: '*\n**\n***\n****', description: 'Four lines' },
-      { input: '6', expectedOutput: '*\n**\n***\n****\n*****\n******', description: 'Six lines' },
-    ],
+    hiddenTestCases: [], // Hidden tests are served only by the server API.
     starterCode: {
       python: `def solve():
     n = int(input())
@@ -1428,10 +1359,7 @@ int main() {
       { input: 'Hello World', expectedOutput: '11', description: 'With space' },
       { input: '12345', expectedOutput: '5', description: 'Numbers' },
     ],
-    hiddenTestCases: [
-      { input: 'Programming', expectedOutput: '11', description: 'Longer word' },
-      { input: 'Hi', expectedOutput: '2', description: 'Two characters' },
-    ],
+    hiddenTestCases: [], // Hidden tests are served only by the server API.
     starterCode: {
       python: `def solve():
     s = input()
@@ -1483,10 +1411,7 @@ Return the 0-based index of the first occurrence, or -1 if not found.`,
       { input: '4 5\n5 5 5 5', expectedOutput: '0', description: 'First occurrence' },
       { input: '1 7\n7', expectedOutput: '0', description: 'Single element' },
     ],
-    hiddenTestCases: [
-      { input: '7 90\n10 20 30 40 50 60 90', expectedOutput: '6', description: 'Last element' },
-      { input: '5 3\n1 3 3 3 5', expectedOutput: '1', description: 'Duplicates' },
-    ],
+    hiddenTestCases: [], // Hidden tests are served only by the server API.
     starterCode: {
       python: `def solve():
     n, x = map(int, input().split())
@@ -1543,10 +1468,7 @@ Selection sort repeatedly finds the minimum element from the unsorted part and p
       { input: '1\n42', expectedOutput: '42', description: 'Single element' },
       { input: '4\n1 2 3 4', expectedOutput: '1 2 3 4', description: 'Already sorted' },
     ],
-    hiddenTestCases: [
-      { input: '5\n3 1 4 1 5', expectedOutput: '1 1 3 4 5', description: 'With duplicates' },
-      { input: '6\n-3 -1 -4 -2 -5 -6', expectedOutput: '-6 -5 -4 -3 -2 -1', description: 'Negative numbers' },
-    ],
+    hiddenTestCases: [], // Hidden tests are served only by the server API.
     starterCode: {
       python: `def solve():
     n = int(input())
@@ -1617,10 +1539,7 @@ Insertion sort builds the sorted array one element at a time by inserting each n
       { input: '1\n42', expectedOutput: '42', description: 'Single element' },
       { input: '4\n1 2 3 4', expectedOutput: '1 2 3 4', description: 'Already sorted' },
     ],
-    hiddenTestCases: [
-      { input: '5\n3 1 4 1 5', expectedOutput: '1 1 3 4 5', description: 'With duplicates' },
-      { input: '6\n-3 -1 -4 -2 -5 -6', expectedOutput: '-6 -5 -4 -3 -2 -1', description: 'Negative numbers' },
-    ],
+    hiddenTestCases: [], // Hidden tests are served only by the server API.
     starterCode: {
       python: `def solve():
     n = int(input())

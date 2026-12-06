@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
+import { useYaarStore } from '@/lib/yaar/store';
 
 const categories = [
   {
@@ -60,6 +61,7 @@ const categories = [
 
 export default function LearnPage() {
   const [activeCategory, setActiveCategory] = useState('python');
+  const { progress } = useYaarStore();
 
   const category = categories.find(c => c.id === activeCategory) || categories[0];
 
@@ -132,9 +134,17 @@ export default function LearnPage() {
                   <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${category.color} flex items-center justify-center`}>
                     <span className="text-xl">{category.icon}</span>
                   </div>
-                  <span className={`px-2 py-1 text-xs font-medium rounded-full ${lesson.difficulty === 'Beginner' ? 'bg-green-100 text-green-700' : lesson.difficulty === 'Intermediate' ? 'bg-yellow-100 text-yellow-700' : 'bg-red-100 text-red-700'}`}>
-                    {lesson.difficulty}
-                  </span>
+                  <div className="flex flex-col items-end gap-2">
+                    <span className={`px-2 py-1 text-xs font-medium rounded-full ${lesson.difficulty === 'Beginner' ? 'bg-green-100 text-green-700' : lesson.difficulty === 'Intermediate' ? 'bg-yellow-100 text-yellow-700' : 'bg-red-100 text-red-700'}`}>
+                      {lesson.difficulty}
+                    </span>
+                    {progress[`${activeCategory}-${lesson.id}`]?.completed && (
+                      <span className="text-xs font-medium text-green-600">Completed</span>
+                    )}
+                    {activeCategory === 'python' && progress[lesson.id]?.completed && (
+                      <span className="text-xs font-medium text-green-600">Completed</span>
+                    )}
+                  </div>
                 </div>
                 <h3 className="text-xl font-semibold mb-2 group-hover:text-primary transition-colors">{lesson.title}</h3>
                 <p className="text-muted-foreground mb-4">{lesson.desc}</p>

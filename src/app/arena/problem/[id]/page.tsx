@@ -1,22 +1,20 @@
 'use client';
 
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import React, { useState, useEffect, useCallback } from 'react';
+import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
-import { arenaProblems, getProblemById, type Problem, type LanguageId as ArenaLanguageId } from '@/lib/arena/problems';
+import { getProblemById, type Problem, type LanguageId as ArenaLanguageId } from '@/lib/arena/problems';
 type LanguageId = ArenaLanguageId;
-import { CodeEditor, EditorToolbar, OutputPanel, LanguageSelector } from '@/components/Editor/CodeEditor';
+import { CodeEditor, EditorToolbar, OutputPanel } from '@/components/Editor/CodeEditor';
 import { YaarChat } from '@/components/Yaar/YaarChat';
 import { useYaarStore } from '@/lib/yaar/store';
-import { DEFAULT_CODE } from '@/lib/languages';
 
 interface ProblemWorkspaceProps {
   problem: Problem;
 }
 
 function ProblemWorkspace({ problem }: ProblemWorkspaceProps) {
-  const router = useRouter();
   const { setCodeContext, setMode, addMessage, recordArenaAttempt } = useYaarStore();
 
   const [language, setLanguage] = useState<LanguageId>('python');
@@ -91,16 +89,11 @@ function ProblemWorkspace({ problem }: ProblemWorkspaceProps) {
     setTestResults([]);
 
     try {
-      // Run against all test cases (visible + hidden) using OnlineCompiler
-      const allTestCases = [
-        ...problem.testCases.map(tc => ({ ...tc, hidden: false })),
-        ...problem.hiddenTestCases.map(tc => ({ ...tc, hidden: true })),
-      ];
-
+      // The server loads visible and hidden tests by problem ID.
       const response = await fetch('/api/arena/execute', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code, language, testCases: allTestCases, mode: 'submit' }),
+        body: JSON.stringify({ code, language, problemId: problem.id, mode: 'submit' }),
       });
 
       const data = await response.json();
@@ -152,7 +145,7 @@ function ProblemWorkspace({ problem }: ProblemWorkspaceProps) {
 
   const handleLanguageChange = useCallback((newLang: LanguageId) => {
     setLanguage(newLang);
-  }, [newLang]);
+  }, []);
 
   // Sample I/O display
   const sampleInput = problem.sampleInput;
@@ -419,20 +412,26 @@ function ProblemWorkspace({ problem }: ProblemWorkspaceProps) {
                               </span>
                             )}
                           </div>
-                          <div className="grid gap-2 text-xs">
-                            <div>
-                              <span className="text-muted-foreground">Input:</span>
-                              <pre className="whitespace-pre-wrap break-words mt-1">{result.input}</pre>
+                          {result.hidden ? (
+                            <p className="text-xs text-muted-foreground">
+                              Hidden test details are withheld. The verdict above shows whether your solution passed.
+                            </p>
+                          ) : (
+                            <div className="grid gap-2 text-xs">
+                              <div>
+                                <span className="text-muted-foreground">Input:</span>
+                                <pre className="whitespace-pre-wrap break-words mt-1">{result.input}</pre>
+                              </div>
+                              <div>
+                                <span className="text-muted-foreground">Expected:</span>
+                                <pre className="whitespace-pre-wrap break-words mt-1 text-green-400">{result.expected}</pre>
+                              </div>
+                              <div>
+                                <span className="text-muted-foreground">Actual:</span>
+                                <pre className="whitespace-pre-wrap break-words mt-1">{result.actual}</pre>
+                              </div>
                             </div>
-                            <div>
-                              <span className="text-muted-foreground">Expected:</span>
-                              <pre className="whitespace-pre-wrap break-words mt-1 text-green-400">{result.expected}</pre>
-                            </div>
-                            <div>
-                              <span className="text-muted-foreground">Actual:</span>
-                              <pre className="whitespace-pre-wrap break-words mt-1">{result.actual}</pre>
-                            </div>
-                          </div>
+                          )}
                         </div>
                       ))}
 
@@ -483,7 +482,6 @@ function ProblemWorkspace({ problem }: ProblemWorkspaceProps) {
 
 export default function ArenaProblemPage() {
   const params = useParams();
-  const router = useRouter();
   const problemId = params.id as string;
   const problem = getProblemById(problemId);
 

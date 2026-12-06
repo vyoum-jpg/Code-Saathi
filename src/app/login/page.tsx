@@ -253,7 +253,7 @@ function LoginPageContent() {
                 <label htmlFor="password" className="block text-sm font-medium text-foreground">
                   Password
                 </label>
-                <Link href="/login?mode=forgot" className="text-sm text-primary hover:underline">
+                <Link href="/login?mode=forgot-password" className="text-sm text-primary hover:underline">
                   Forgot password?
                 </Link>
               </div>
