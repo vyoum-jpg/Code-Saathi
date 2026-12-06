@@ -2,11 +2,12 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getLanguageById } from '@/lib/languages';
 import { learnPracticeTestCases } from '@/lib/learn/practice-tests.server';
 
-const ONLINE_COMPILER_API_URL = process.env.ONLINE_COMPILER_API_URL || 'https://api.onlinecompiler.io';
+const ONLINE_COMPILER_API_URL = (process.env.ONLINE_COMPILER_API_URL || 'https://api.onlinecompiler.io').replace(/\/+$/, '');
 
 interface OnlineCompilerTestResult {
   verdict?: string;
   output?: string;
+  error?: string;
 }
 
 interface OnlineCompilerResponse {
@@ -81,56 +82,53 @@ export async function POST(request: NextRequest) {
     }
 
     const result = await upstream.json() as OnlineCompilerResponse;
-    if (result.compile_error || result.verdict?.toLowerCase() === 'compilation_error') {
-      return NextResponse.json({
-        verdict: 'Compilation Error',
-        compileError: result.compile_error || 'Your code could not be compiled.',
-        results: [],
-        total: testCases.length,
-        passed: 0,
-      });
-    }
+    const rawTests = Array.isArray(result.tests) ? result.tests : [];
 
-    if (!Array.isArray(result.tests) || result.tests.length !== testCases.length || result.total !== testCases.length) {
-      return NextResponse.json({
-        verdict: 'Execution Error',
-        error: `The judge returned an incomplete result (${Array.isArray(result.tests) ? result.tests.length : 0}/${testCases.length} tests). Retry the check.`,
-        results: [],
-        total: testCases.length,
-        passed: 0,
-      }, { status: 502 });
-    }
+    // Always produce one visible result row per configured test, even when the
+    // upstream judge reports a compile error, skips a test, or returns incomplete.
+    const results = testCases.map((testCase, index) => {
+      const test = rawTests[index];
+      const status = typeof test?.verdict === 'string'
+        ? test.verdict.toLowerCase()
+        : result.compile_error || result.verdict?.toLowerCase() === 'compilation_error'
+          ? 'compilation_error'
+          : 'not_run';
+      return {
+        input: testCase.input,
+        expected: testCase.expectedOutput,
+        actual: test?.output || test?.error || (status === 'compilation_error' ? result.compile_error || '' : ''),
+        passed: status === 'accepted',
+        status,
+        description: testCase.description,
+      };
+    });
 
-    const results = result.tests.map((test, index) => ({
-      input: testCases[index].input,
-      expected: testCases[index].expectedOutput,
-      actual: typeof test.output === 'string' ? test.output : '',
-      passed: typeof test.verdict === 'string' && test.verdict.toLowerCase() === 'accepted',
-      status: typeof test.verdict === 'string' ? test.verdict.toLowerCase() : 'unknown',
-    }));
-
-    const allPassed = result.verdict?.toLowerCase() === 'accepted' &&
-      result.total === testCases.length &&
+    const complete = rawTests.length === testCases.length && result.total === testCases.length;
+    const overallVerdict = result.verdict?.toLowerCase() || 'unknown';
+    const allPassed = complete &&
+      overallVerdict === 'accepted' &&
       Number(result.passed) === testCases.length &&
-      results.length === testCases.length &&
+      results.length === 3 &&
       results.every((test) => test.passed && test.status === 'accepted');
-    const hasCompileError = results.some((test) => test.status === 'compilation_error');
-    const hasExecutionError = results.some((test) => [
+    const hasCompileError = Boolean(result.compile_error) || results.some((test) => test.status === 'compilation_error');
+    const hasExecutionError = !complete || results.some((test) => [
       'runtime_error', 'time_limit_exceeded', 'memory_limit_exceeded',
-      'output_limit_exceeded', 'internal_error', 'skipped', 'unknown',
+      'output_limit_exceeded', 'internal_error', 'skipped', 'unknown', 'not_run',
     ].includes(test.status));
 
     const verdict = allPassed
       ? 'Accepted'
       : hasCompileError
         ? 'Compilation Error'
-        : hasExecutionError || result.verdict?.toLowerCase() === 'incomplete'
+        : hasExecutionError || overallVerdict === 'incomplete'
           ? 'Execution Error'
           : 'Wrong Answer';
 
     // Deliberately no Supabase or Zustand progress writes in this endpoint.
     return NextResponse.json({
       verdict,
+      compileError: hasCompileError ? result.compile_error || 'Your code could not be compiled.' : undefined,
+      error: complete ? undefined : `The judge completed ${rawTests.length} of ${testCases.length} tests. Please retry.`,
       results,
       total: testCases.length,
       passed: results.filter((test) => test.passed).length,

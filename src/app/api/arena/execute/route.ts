@@ -4,7 +4,7 @@ import { getProblemById as getServerProblemById } from '@/lib/arena/problems.ser
 
 // OnlineCompiler.io API configuration
 // Get your API key from: https://onlinecompiler.io/
-const ONLINE_COMPILER_API_URL = process.env.ONLINE_COMPILER_API_URL || 'https://api.onlinecompiler.io';
+const ONLINE_COMPILER_API_URL = (process.env.ONLINE_COMPILER_API_URL || 'https://api.onlinecompiler.io').replace(/\/+$/, '');
 const ONLINE_COMPILER_API_KEY = process.env.ONLINE_COMPILER_API_KEY;
 
 interface ExecuteRequest {
@@ -33,6 +33,7 @@ interface RunTestsRequest {
     weight?: number;
   }>;
   checker?: string;
+  tolerance?: number;
   scoring?: string;
   time_limit?: number;
   memory_limit?: number;
@@ -62,7 +63,7 @@ interface RunTestsResponse {
   score: number;
   passed: number;
   total: number;
-  compile_error?: string;
+  compile_error?: string | null;
   tests: Array<{
     verdict: string;
     hidden?: boolean;
@@ -197,8 +198,9 @@ async function runTestsWithOnlineCompiler(
       hidden: tc.hidden || false,
       weight: 1,
     })),
-    // Ignore insignificant whitespace while still comparing the full token sequence.
-    checker: 'tokens',
+    // Float checker compares numeric tokens with tolerance and ignores harmless whitespace.
+    checker: 'float',
+    tolerance: 0.000001,
     scoring: 'all_or_nothing',
     time_limit: 30,
     memory_limit: 256,
@@ -227,24 +229,7 @@ async function runTestsWithOnlineCompiler(
     }
 
     const result: RunTestsResponse = await response.json();
-
-    if (result.compile_error || result.verdict === 'compilation_error') {
-      return {
-        results: [],
-        verdict: 'Compilation Error',
-        compileError: result.compile_error || 'The submitted code could not be compiled.',
-      };
-    }
-
-    // A complete result must contain one verdict for every server-owned test.
-    // Incomplete/skipped judging must never be interpreted as Accepted.
-    if (!Array.isArray(result.tests) || result.tests.length !== testCases.length || result.total !== testCases.length) {
-      return {
-        results: [],
-        verdict: 'Execution Error',
-        compileError: `Incomplete judging response: expected ${testCases.length} test results, received ${Array.isArray(result.tests) ? result.tests.length : 0}. Please retry.`,
-      };
-    }
+    const rawTests = Array.isArray(result.tests) ? result.tests : [];
 
     const toFiniteNumber = (value: number | string | undefined): number | undefined => {
       if (typeof value === 'number') return Number.isFinite(value) ? value : undefined;
@@ -253,31 +238,38 @@ async function runTestsWithOnlineCompiler(
       return Number.isFinite(parsed) ? parsed : undefined;
     };
 
-    const results = result.tests.map((test, index) => {
-      const hidden = Boolean(testCases[index]?.hidden);
-      const status = typeof test.verdict === 'string' ? test.verdict.toLowerCase() : 'unknown';
+    // Always return exactly three rows, including explicit not-run rows when the
+    // upstream judge is incomplete. A missing/skipped test can never be Accepted.
+    const results = testCases.map((testCase, index) => {
+      const test = rawTests[index];
+      const status = typeof test?.verdict === 'string'
+        ? test.verdict.toLowerCase()
+        : result.compile_error || result.verdict?.toLowerCase() === 'compilation_error'
+          ? 'compilation_error'
+          : 'not_run';
       return {
-        input: hidden ? '' : testCases[index]?.input ?? '',
-        expected: hidden ? '' : testCases[index]?.expectedOutput ?? '',
-        actual: hidden ? '' : test.output ?? '',
+        input: testCase.input,
+        expected: testCase.expectedOutput,
+        actual: test?.output || test?.error || (status === 'compilation_error' ? result.compile_error || '' : ''),
         passed: status === 'accepted',
-        hidden,
-        time: toFiniteNumber(test.time),
-        memory: toFiniteNumber(test.memory),
+        hidden: false,
+        time: toFiniteNumber(test?.time),
+        memory: toFiniteNumber(test?.memory),
         status,
       };
     });
 
+    const hasCompleteResponse = rawTests.length === testCases.length && result.total === testCases.length;
     const overallVerdict = typeof result.verdict === 'string' ? result.verdict.toLowerCase() : 'unknown';
-    const allPassed = results.length === testCases.length &&
-      result.total === testCases.length &&
+    const allPassed = hasCompleteResponse &&
       Number(result.passed) === testCases.length &&
       overallVerdict === 'accepted' &&
+      results.length === 3 &&
       results.every((test) => test.passed && test.status === 'accepted');
-    const hasCompileError = results.some((test) => test.status === 'compilation_error');
-    const hasExecutionError = results.some((test) => [
+    const hasCompileError = Boolean(result.compile_error) || results.some((test) => test.status === 'compilation_error');
+    const hasExecutionError = !hasCompleteResponse || results.some((test) => [
       'runtime_error', 'time_limit_exceeded', 'memory_limit_exceeded',
-      'output_limit_exceeded', 'internal_error', 'skipped', 'unknown',
+      'output_limit_exceeded', 'internal_error', 'skipped', 'unknown', 'not_run',
     ].includes(test.status));
 
     return {
@@ -286,9 +278,10 @@ async function runTestsWithOnlineCompiler(
         ? 'Accepted'
         : hasCompileError
           ? 'Compilation Error'
-          : hasExecutionError
+          : hasExecutionError || overallVerdict === 'incomplete'
             ? 'Execution Error'
             : 'Wrong Answer',
+      compileError: result.compile_error || (hasCompleteResponse ? undefined : `The judge completed ${rawTests.length} of ${testCases.length} tests. Please retry.`),
     };
 
   } catch (err) {
@@ -338,13 +331,11 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: 'Problem not found.' }, { status: 404 });
       }
 
-      const testCases = [
-        ...problem.testCases.map((test) => ({ ...test, hidden: false })),
-        ...problem.hiddenTestCases.map((test) => ({ ...test, hidden: true })),
-      ];
+      // Arena has exactly three configured, visible test cases for every problem.
+      const testCases = problem.testCases.map((test) => ({ ...test, hidden: false }));
 
-      if (testCases.length === 0 || testCases.length > 100) {
-        return NextResponse.json({ error: 'Problem test configuration is invalid.' }, { status: 500 });
+      if (testCases.length !== 3 || problem.hiddenTestCases.length !== 0) {
+        return NextResponse.json({ error: 'This problem must have exactly three configured test cases.' }, { status: 500 });
       }
 
       const { results, verdict, compileError } = await runTestsWithOnlineCompiler(

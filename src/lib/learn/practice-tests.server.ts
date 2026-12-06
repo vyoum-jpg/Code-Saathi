@@ -6,6 +6,11 @@ export interface LearnPracticeTestCase {
 }
 
 export const learnPracticeTestCases: Record<string, LearnPracticeTestCase[]> = {
+  "python-functions:0": [
+    { input: "5 3", expectedOutput: "8", description: "Positive integers" },
+    { input: "0 0", expectedOutput: "0", description: "Zero values" },
+    { input: "-4 9", expectedOutput: "5", description: "Mixed signs" }
+  ],
   "python-basics:0": [
     {
       "input": "5 3",

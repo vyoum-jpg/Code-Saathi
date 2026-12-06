@@ -6,6 +6,10 @@ export interface LearnPracticeExerciseConfig {
 }
 
 export const learnPracticeExercises: Record<string, LearnPracticeExerciseConfig> = {
+  "python-functions:0": {
+    instructions: "Read two space-separated integers. Implement add(a, b) so it returns their sum, then print the returned value.",
+    starterCode: { python: "a, b = map(int, input().split())\ndef add(a, b):\n    # TODO: return a + b\n    return 0\n\nprint(add(a, b))" },
+  },
   "python-basics:0": {
     instructions: "Input two space-separated numbers: length and width. Print the rectangle area. Numeric output may be an integer or decimal.",
     starterCode: { python: "length, width = map(float, input().split())\n# TODO: calculate length * width\narea = 0\nprint(area)" },

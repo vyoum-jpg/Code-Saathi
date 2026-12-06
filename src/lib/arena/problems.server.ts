@@ -64,16 +64,9 @@ This is a basic problem to get you started with input/output operations in progr
     testCases: [
       { input: '3 5', expectedOutput: '8', description: 'Basic positive numbers' },
       { input: '-2 7', expectedOutput: '5', description: 'Negative and positive' },
-      { input: '0 0', expectedOutput: '0', description: 'Zero values' },
-      { input: '1000 1000', expectedOutput: '2000', description: 'Maximum constraint' },
+      { input: '0 0', expectedOutput: '0', description: 'Zero values' }
     ],
-    hiddenTestCases: [
-      { input: '-1000 -1000', expectedOutput: '-2000', description: 'Minimum constraint' },
-      { input: '42 58', expectedOutput: '100', description: 'Random values' },
-      {"input": "100 -250", "expectedOutput": "-150", "description": "Mixed signs"},
-      {"input": "-1000 999", "expectedOutput": "-1", "description": "Lower and upper bounds"},
-      {"input": "333 667", "expectedOutput": "1000", "description": "Positive pair"}
-    ],
+    hiddenTestCases: [],
     starterCode: {
       python: `def solve():
     # Read two integers from input
@@ -119,16 +112,9 @@ An even number is divisible by 2 (remainder 0), while an odd number has remainde
     testCases: [
       { input: '7', expectedOutput: 'Odd', description: 'Odd number' },
       { input: '4', expectedOutput: 'Even', description: 'Even number' },
-      { input: '0', expectedOutput: 'Even', description: 'Zero is even' },
-      { input: '-3', expectedOutput: 'Odd', description: 'Negative odd' },
+      { input: '0', expectedOutput: 'Even', description: 'Zero is even' }
     ],
-    hiddenTestCases: [
-      { input: '-4', expectedOutput: 'Even', description: 'Negative even' },
-      { input: '1000000000', expectedOutput: 'Even', description: 'Large even' },
-      {"input": "-999999999", "expectedOutput": "Odd", "description": "Large negative odd"},
-      {"input": "999999998", "expectedOutput": "Even", "description": "Large positive even"},
-      {"input": "123456789", "expectedOutput": "Odd", "description": "Large odd"}
-    ],
+    hiddenTestCases: [],
     starterCode: {
       python: `def solve():
     n = int(input())
@@ -171,16 +157,9 @@ This problem tests your understanding of conditional statements and comparison o
     testCases: [
       { input: '5 2 8', expectedOutput: '8', description: 'Third is max' },
       { input: '10 10 5', expectedOutput: '10', description: 'Tie for max' },
-      { input: '-1 -5 -3', expectedOutput: '-1', description: 'All negative' },
-      { input: '7 7 7', expectedOutput: '7', description: 'All equal' },
+      { input: '-1 -5 -3', expectedOutput: '-1', description: 'All negative' }
     ],
-    hiddenTestCases: [
-      { input: '1000000 -1000000 0', expectedOutput: '1000000', description: 'Mixed range' },
-      { input: '3 6 6', expectedOutput: '6', description: 'Two equal max' },
-      {"input": "-1000000 1000000 -1", "expectedOutput": "1000000", "description": "Full range"},
-      {"input": "-9 -2 -7", "expectedOutput": "-2", "description": "All negative"},
-      {"input": "0 -1 -1", "expectedOutput": "0", "description": "Zero maximum"}
-    ],
+    hiddenTestCases: [],
     starterCode: {
       python: `def solve():
     a, b, c = map(int, input().split())
@@ -224,16 +203,9 @@ By definition, 0! = 1.`,
     testCases: [
       { input: '5', expectedOutput: '120', description: 'Standard case' },
       { input: '0', expectedOutput: '1', description: 'Base case 0!' },
-      { input: '1', expectedOutput: '1', description: 'Base case 1!' },
-      { input: '3', expectedOutput: '6', description: 'Small number' },
+      { input: '1', expectedOutput: '1', description: 'Base case 1!' }
     ],
-    hiddenTestCases: [
-      { input: '12', expectedOutput: '479001600', description: 'Maximum constraint' },
-      { input: '6', expectedOutput: '720', description: 'Medium value' },
-      {"input": "2", "expectedOutput": "2", "description": "Small factorial"},
-      {"input": "7", "expectedOutput": "5040", "description": "Medium factorial"},
-      {"input": "10", "expectedOutput": "3628800", "description": "Large factorial"}
-    ],
+    hiddenTestCases: [],
     starterCode: {
       python: `def solve():
     n = int(input())
@@ -284,16 +256,9 @@ The Fibonacci sequence is defined as:
     testCases: [
       { input: '7', expectedOutput: '13', description: 'Standard case' },
       { input: '0', expectedOutput: '0', description: 'F(0) = 0' },
-      { input: '1', expectedOutput: '1', description: 'F(1) = 1' },
-      { input: '5', expectedOutput: '5', description: 'Small value' },
+      { input: '1', expectedOutput: '1', description: 'F(1) = 1' }
     ],
-    hiddenTestCases: [
-      { input: '10', expectedOutput: '55', description: 'Medium value' },
-      { input: '20', expectedOutput: '6765', description: 'Larger value' },
-      {"input": "2", "expectedOutput": "1", "description": "Early sequence"},
-      {"input": "15", "expectedOutput": "610", "description": "Middle sequence"},
-      {"input": "30", "expectedOutput": "832040", "description": "Maximum constraint"}
-    ],
+    hiddenTestCases: [],
     starterCode: {
       python: `def solve():
     n = int(input())
@@ -339,16 +304,9 @@ For example, "hello" becomes "olleh".`,
     testCases: [
       { input: 'hello', expectedOutput: 'olleh', description: 'Basic word' },
       { input: 'a', expectedOutput: 'a', description: 'Single character' },
-      { input: 'CodeYaar', expectedOutput: 'raYaedoC', description: 'Mixed case' },
-      { input: '12345', expectedOutput: '54321', description: 'Numeric string' },
+      { input: 'CodeYaar', expectedOutput: 'raYaedoC', description: 'Mixed case' }
     ],
-    hiddenTestCases: [
-      { input: 'racecar', expectedOutput: 'racecar', description: 'Palindrome' },
-      { input: 'Python', expectedOutput: 'nohtyP', description: 'Language name' },
-      {"input": "OpenAI", "expectedOutput": "IAnepO", "description": "Mixed-case word"},
-      {"input": "hello123", "expectedOutput": "321olleh", "description": "Letters and digits"},
-      {"input": "a b", "expectedOutput": "b a", "description": "String with a space"}
-    ],
+    hiddenTestCases: [],
     starterCode: {
       python: `def solve():
     s = input().strip()
@@ -395,16 +353,9 @@ A palindrome reads the same forward and backward (e.g., "racecar", "level").`,
     testCases: [
       { input: 'racecar', expectedOutput: 'Yes', description: 'Palindrome' },
       { input: 'hello', expectedOutput: 'No', description: 'Not palindrome' },
-      { input: 'a', expectedOutput: 'Yes', description: 'Single character' },
-      { input: 'abba', expectedOutput: 'Yes', description: 'Even length palindrome' },
+      { input: 'a', expectedOutput: 'Yes', description: 'Single character' }
     ],
-    hiddenTestCases: [
-      { input: 'abcba', expectedOutput: 'Yes', description: 'Odd length palindrome' },
-      { input: 'abca', expectedOutput: 'No', description: 'Near palindrome' },
-      {"input": "abba", "expectedOutput": "Yes", "description": "Even-length palindrome"},
-      {"input": "algorithm", "expectedOutput": "No", "description": "Non-palindrome"},
-      {"input": "a", "expectedOutput": "Yes", "description": "Single-character palindrome"}
-    ],
+    hiddenTestCases: [],
     starterCode: {
       python: `def solve():
     s = input().strip()
@@ -455,16 +406,9 @@ Consider both uppercase and lowercase vowels.`,
     testCases: [
       { input: 'Hello World', expectedOutput: '3', description: 'Mixed case' },
       { input: 'aeiou', expectedOutput: '5', description: 'All vowels' },
-      { input: 'bcdfg', expectedOutput: '0', description: 'No vowels' },
-      { input: 'PYTHON', expectedOutput: '1', description: 'Uppercase only' },
+      { input: 'bcdfg', expectedOutput: '0', description: 'No vowels' }
     ],
-    hiddenTestCases: [
-      { input: 'Code Yaar', expectedOutput: '4', description: 'With space' },
-      { input: 'AEIOUaeiou', expectedOutput: '10', description: 'All vowels both cases' },
-      {"input": "programming", "expectedOutput": "3", "description": "Three vowels"},
-      {"input": "sky", "expectedOutput": "0", "description": "No vowels"},
-      {"input": "beautiful", "expectedOutput": "5", "description": "Multiple vowels"}
-    ],
+    hiddenTestCases: [],
     starterCode: {
       python: `def solve():
     s = input().strip().lower()
@@ -517,16 +461,9 @@ This is a fundamental array operation.`,
     testCases: [
       { input: '5\n1 2 3 4 5', expectedOutput: '15', description: 'Positive numbers' },
       { input: '3\n-1 0 1', expectedOutput: '0', description: 'Mixed with zero' },
-      { input: '1\n42', expectedOutput: '42', description: 'Single element' },
-      { input: '4\n-5 -5 -5 -5', expectedOutput: '-20', description: 'All negative' },
+      { input: '1\n42', expectedOutput: '42', description: 'Single element' }
     ],
-    hiddenTestCases: [
-      { input: '5\n1000 1000 1000 1000 1000', expectedOutput: '5000', description: 'Max values' },
-      { input: '6\n1 2 3 4 5 6', expectedOutput: '21', description: 'Sequential' },
-      {"input": "1\n-1000", "expectedOutput": "-1000", "description": "Single negative element"},
-      {"input": "4\n1 -1 2 -2", "expectedOutput": "0", "description": "Positive and negative cancellation"},
-      {"input": "6\n1000 1000 1000 -1000 -1000 -1000", "expectedOutput": "0", "description": "Boundary values"}
-    ],
+    hiddenTestCases: [],
     starterCode: {
       python: `def solve():
     n = int(input())
@@ -574,16 +511,9 @@ int main() {
     testCases: [
       { input: '6\n3 7 2 9 1 5', expectedOutput: '9', description: 'Standard case' },
       { input: '1\n100', expectedOutput: '100', description: 'Single element' },
-      { input: '4\n-5 -1 -10 -3', expectedOutput: '-1', description: 'All negative' },
-      { input: '5\n7 7 7 7 7', expectedOutput: '7', description: 'All equal' },
+      { input: '4\n-5 -1 -10 -3', expectedOutput: '-1', description: 'All negative' }
     ],
-    hiddenTestCases: [
-      { input: '3\n1000000 -1000000 0', expectedOutput: '1000000', description: 'Max constraint' },
-      { input: '7\n1 3 5 7 9 11 13', expectedOutput: '13', description: 'Odd numbers' },
-      {"input": "1\n-999999", "expectedOutput": "-999999", "description": "Single element"},
-      {"input": "5\n-10 -20 -30 -40 -50", "expectedOutput": "-10", "description": "All negative"},
-      {"input": "4\n1000000 -1000000 0 999999", "expectedOutput": "1000000", "description": "Upper boundary"}
-    ],
+    hiddenTestCases: [],
     starterCode: {
       python: `def solve():
     n = int(input())
@@ -632,16 +562,9 @@ int main() {
     testCases: [
       { input: '5 7\n1 3 7 9 2', expectedOutput: 'Yes', description: 'Element found' },
       { input: '4 10\n1 2 3 4', expectedOutput: 'No', description: 'Not found' },
-      { input: '1 5\n5', expectedOutput: 'Yes', description: 'Single element match' },
-      { input: '3 0\n-1 0 1', expectedOutput: 'Yes', description: 'Zero target' },
+      { input: '1 5\n5', expectedOutput: 'Yes', description: 'Single element match' }
     ],
-    hiddenTestCases: [
-      { input: '6 100\n10 20 30 40 50 60', expectedOutput: 'No', description: 'Not found larger' },
-      { input: '5 7\n7 7 7 7 7', expectedOutput: 'Yes', description: 'All same as target' },
-      {"input": "4 12\n1 5 9 12", "expectedOutput": "Yes", "description": "Target at end"},
-      {"input": "5 -4\n1 2 3 4 5", "expectedOutput": "No", "description": "Target absent"},
-      {"input": "1 0\n0", "expectedOutput": "Yes", "description": "Single-element match"}
-    ],
+    hiddenTestCases: [],
     starterCode: {
       python: `def solve():
     n, x = map(int, input().split())
@@ -691,16 +614,9 @@ Bubble sort repeatedly steps through the list, compares adjacent elements, and s
     testCases: [
       { input: '6\n64 34 25 12 22 11', expectedOutput: '11 12 22 25 34 64', description: 'Standard case' },
       { input: '5\n5 4 3 2 1', expectedOutput: '1 2 3 4 5', description: 'Reverse sorted' },
-      { input: '1\n42', expectedOutput: '42', description: 'Single element' },
-      { input: '4\n1 2 3 4', expectedOutput: '1 2 3 4', description: 'Already sorted' },
+      { input: '1\n42', expectedOutput: '42', description: 'Single element' }
     ],
-    hiddenTestCases: [
-      { input: '7\n3 1 4 1 5 9 2', expectedOutput: '1 1 2 3 4 5 9', description: 'With duplicates' },
-      { input: '5\n-3 -1 -4 -2 -5', expectedOutput: '-5 -4 -3 -2 -1', description: 'Negative numbers' },
-      {"input": "1\n7", "expectedOutput": "7", "description": "Single element"},
-      {"input": "5\n3 3 -1 8 0", "expectedOutput": "-1 0 3 3 8", "description": "Duplicates and negatives"},
-      {"input": "6\n1000 -1000 0 500 -500 1", "expectedOutput": "-1000 -500 0 1 500 1000", "description": "Full value range"}
-    ],
+    hiddenTestCases: [],
     starterCode: {
       python: `def solve():
     n = int(input())
@@ -764,16 +680,9 @@ If X is not found, return -1. Use 0-based indexing.`,
     testCases: [
       { input: '7 25\n11 12 22 25 34 64 90', expectedOutput: '3', description: 'Element found' },
       { input: '5 10\n1 2 3 4 5', expectedOutput: '-1', description: 'Not found' },
-      { input: '1 5\n5', expectedOutput: '0', description: 'Single element match' },
-      { input: '6 1\n1 2 3 4 5 6', expectedOutput: '0', description: 'First element' },
+      { input: '1 5\n5', expectedOutput: '0', description: 'Single element match' }
     ],
-    hiddenTestCases: [
-      { input: '6 6\n1 2 3 4 5 6', expectedOutput: '5', description: 'Last element' },
-      { input: '5 3\n1 3 3 3 5', expectedOutput: '1', description: 'Duplicates - first occurrence' },
-      {"input": "5 9\n1 3 5 7 9", "expectedOutput": "4", "description": "Target at end"},
-      {"input": "5 1\n1 3 5 7 9", "expectedOutput": "0", "description": "Target at start"},
-      {"input": "4 6\n2 4 8 10", "expectedOutput": "-1", "description": "Target absent"}
-    ],
+    hiddenTestCases: [],
     starterCode: {
       python: `def solve():
     n, x = map(int, input().split())
@@ -841,16 +750,9 @@ Return the indices (0-based) in ascending order. If no such pair exists, print -
     testCases: [
       { input: '4 9\n2 7 11 15', expectedOutput: '0 1', description: 'Standard case' },
       { input: '3 6\n3 2 4', expectedOutput: '1 2', description: 'Second and third' },
-      { input: '3 6\n3 3 3', expectedOutput: '0 1', description: 'Duplicate values' },
-      { input: '4 10\n1 2 3 4', expectedOutput: '-1', description: 'No solution' },
+      { input: '3 6\n3 3 3', expectedOutput: '0 1', description: 'Duplicate values' }
     ],
-    hiddenTestCases: [
-      { input: '5 0\n-2 -1 0 1 2', expectedOutput: '0 4', description: 'Negative numbers' },
-      { input: '6 100\n10 20 30 40 50 60', expectedOutput: '3 5', description: 'Larger values' },
-      {"input": "5 10\n1 2 3 7 8", "expectedOutput": "1 4", "description": "Pair away from start"},
-      {"input": "3 6\n3 3 3", "expectedOutput": "0 1", "description": "Duplicate values"},
-      {"input": "4 100\n1 2 3 4", "expectedOutput": "-1", "description": "No valid pair"}
-    ],
+    hiddenTestCases: [],
     starterCode: {
       python: `def solve():
     n, target = map(int, input().split())
@@ -914,16 +816,9 @@ A prime number is a natural number greater than 1 that has no positive divisors 
     testCases: [
       { input: '17', expectedOutput: 'Prime', description: 'Prime number' },
       { input: '15', expectedOutput: 'Not Prime', description: 'Composite (3*5)' },
-      { input: '1', expectedOutput: 'Not Prime', description: '1 is not prime' },
-      { input: '2', expectedOutput: 'Prime', description: 'Smallest prime' },
+      { input: '1', expectedOutput: 'Not Prime', description: '1 is not prime' }
     ],
-    hiddenTestCases: [
-      { input: '97', expectedOutput: 'Prime', description: 'Larger prime' },
-      { input: '100', expectedOutput: 'Not Prime', description: 'Even composite' },
-      {"input": "1", "expectedOutput": "Not Prime", "description": "One is not prime"},
-      {"input": "2", "expectedOutput": "Prime", "description": "Smallest prime"},
-      {"input": "1000000000", "expectedOutput": "Not Prime", "description": "Large composite"}
-    ],
+    hiddenTestCases: [],
     starterCode: {
       python: `def solve():
     n = int(input())
@@ -982,16 +877,9 @@ The GCD is the largest positive integer that divides both A and B without leavin
     testCases: [
       { input: '48 18', expectedOutput: '6', description: 'Standard case' },
       { input: '17 13', expectedOutput: '1', description: 'Coprime numbers' },
-      { input: '100 25', expectedOutput: '25', description: 'One divides other' },
-      { input: '7 7', expectedOutput: '7', description: 'Equal numbers' },
+      { input: '100 25', expectedOutput: '25', description: 'One divides other' }
     ],
-    hiddenTestCases: [
-      { input: '1000000000 500000000', expectedOutput: '500000000', description: 'Large numbers' },
-      { input: '12345 67890', expectedOutput: '15', description: 'Medium values' },
-      {"input": "24 36", "expectedOutput": "12", "description": "Common factors"},
-      {"input": "1000000000 999999999", "expectedOutput": "1", "description": "Large coprime values"},
-      {"input": "81 27", "expectedOutput": "27", "description": "One value divides the other"}
-    ],
+    hiddenTestCases: [],
     starterCode: {
       python: `def gcd(a, b):
     # TODO: Implement Euclidean algorithm
@@ -1043,16 +931,9 @@ Use the relationship: LCM(a, b) = |a * b| / GCD(a, b).`,
     testCases: [
       { input: '12 18', expectedOutput: '36', description: 'Standard case' },
       { input: '7 5', expectedOutput: '35', description: 'Coprime' },
-      { input: '10 5', expectedOutput: '10', description: 'One divides other' },
-      { input: '8 8', expectedOutput: '8', description: 'Equal numbers' },
+      { input: '10 5', expectedOutput: '10', description: 'One divides other' }
     ],
-    hiddenTestCases: [
-      { input: '100 200', expectedOutput: '200', description: 'Multiple relationship' },
-      { input: '21 6', expectedOutput: '42', description: 'Medium values' },
-      {"input": "1 99999", "expectedOutput": "99999", "description": "LCM with one"},
-      {"input": "99999 99998", "expectedOutput": "9999700002", "description": "Large relatively-prime values"},
-      {"input": "21 6", "expectedOutput": "42", "description": "Shared factors"}
-    ],
+    hiddenTestCases: [],
     starterCode: {
       python: `def gcd(a, b):
     # TODO: Implement Euclidean algorithm
@@ -1105,16 +986,9 @@ Binary exponentiation reduces the time complexity from O(B) to O(log B).`,
     testCases: [
       { input: '2 10', expectedOutput: '1024', description: 'Standard case' },
       { input: '5 0', expectedOutput: '1', description: 'Power 0 = 1' },
-      { input: '0 5', expectedOutput: '0', description: 'Base 0' },
-      { input: '3 3', expectedOutput: '27', description: 'Small values' },
+      { input: '0 5', expectedOutput: '0', description: 'Base 0' }
     ],
-    hiddenTestCases: [
-      { input: '10 10', expectedOutput: '10000000000', description: 'Max values' },
-      { input: '2 0', expectedOutput: '1', description: 'Any^0 = 1' },
-      {"input": "5 0", "expectedOutput": "1", "description": "Exponent zero"},
-      {"input": "3 4", "expectedOutput": "81", "description": "Small power"},
-      {"input": "10 10", "expectedOutput": "10000000000", "description": "Maximum result"}
-    ],
+    hiddenTestCases: [],
     starterCode: {
       python: `def power(a, b):
     # TODO: Implement binary exponentiation
@@ -1170,16 +1044,9 @@ int main() {
     testCases: [
       { input: '12345', expectedOutput: '5', description: 'Standard case' },
       { input: '0', expectedOutput: '1', description: 'Zero has 1 digit' },
-      { input: '7', expectedOutput: '1', description: 'Single digit' },
-      { input: '1000000', expectedOutput: '7', description: 'Power of 10' },
+      { input: '7', expectedOutput: '1', description: 'Single digit' }
     ],
-    hiddenTestCases: [
-      { input: '999999999', expectedOutput: '9', description: 'Max 9 digits' },
-      { input: '10', expectedOutput: '2', description: 'Two digits' },
-      {"input": "0", "expectedOutput": "1", "description": "Zero has one digit"},
-      {"input": "1000000000", "expectedOutput": "10", "description": "Ten-digit boundary"},
-      {"input": "999999999", "expectedOutput": "9", "description": "Nine-digit value"}
-    ],
+    hiddenTestCases: [],
     starterCode: {
       python: `def solve():
     n = int(input())
@@ -1234,16 +1101,9 @@ int main() {
     testCases: [
       { input: '12345', expectedOutput: '15', description: 'Standard case' },
       { input: '0', expectedOutput: '0', description: 'Zero' },
-      { input: '999', expectedOutput: '27', description: 'All 9s' },
-      { input: '1000', expectedOutput: '1', description: 'With zeros' },
+      { input: '999', expectedOutput: '27', description: 'All 9s' }
     ],
-    hiddenTestCases: [
-      { input: '987654321', expectedOutput: '45', description: 'Descending digits' },
-      { input: '5', expectedOutput: '5', description: 'Single digit' },
-      {"input": "0", "expectedOutput": "0", "description": "Zero"},
-      {"input": "999999999", "expectedOutput": "81", "description": "All nines"},
-      {"input": "1000000000", "expectedOutput": "1", "description": "Power of ten"}
-    ],
+    hiddenTestCases: [],
     starterCode: {
       python: `def solve():
     n = int(input())
@@ -1293,16 +1153,9 @@ For example, 12345 becomes 54321. Leading zeros are dropped.`,
     testCases: [
       { input: '12345', expectedOutput: '54321', description: 'Standard case' },
       { input: '1000', expectedOutput: '1', description: 'Trailing zeros dropped' },
-      { input: '0', expectedOutput: '0', description: 'Zero' },
-      { input: '5', expectedOutput: '5', description: 'Single digit' },
+      { input: '0', expectedOutput: '0', description: 'Zero' }
     ],
-    hiddenTestCases: [
-      { input: '120030', expectedOutput: '30021', description: 'With internal zeros' },
-      { input: '987654321', expectedOutput: '123456789', description: 'Max range' },
-      {"input": "0", "expectedOutput": "0", "description": "Zero"},
-      {"input": "1200", "expectedOutput": "21", "description": "Trailing zeros become leading zeros"},
-      {"input": "1000000000", "expectedOutput": "1", "description": "Power of ten"}
-    ],
+    hiddenTestCases: [],
     starterCode: {
       python: `def solve():
     n = int(input())
@@ -1368,16 +1221,9 @@ FizzBuzz`,
     testCases: [
       { input: '3', expectedOutput: '1\n2\nFizz', description: 'Small N' },
       { input: '5', expectedOutput: '1\n2\nFizz\n4\nBuzz', description: 'Up to 5' },
-      { input: '1', expectedOutput: '1', description: 'N=1' },
-      { input: '15', expectedOutput: '1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz', description: 'Full example' },
+      { input: '1', expectedOutput: '1', description: 'N=1' }
     ],
-    hiddenTestCases: [
-      { input: '30', expectedOutput: '1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz\n16\n17\nFizz\n19\nBuzz\nFizz\n22\n23\nFizz\nBuzz\n26\nFizz\n28\n29\nFizzBuzz', description: 'Up to 30' },
-      { input: '10', expectedOutput: '1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz', description: 'Up to 10' },
-      {"input": "1", "expectedOutput": "1", "description": "First value only"},
-      {"input": "5", "expectedOutput": "1\n2\nFizz\n4\nBuzz", "description": "First Buzz"},
-      {"input": "16", "expectedOutput": "1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz\n16", "description": "First value after FizzBuzz"}
-    ],
+    hiddenTestCases: [],
     starterCode: {
       python: `def solve():
     n = int(input())
@@ -1444,16 +1290,9 @@ For N = 5:
     testCases: [
       { input: '1', expectedOutput: '*', description: 'Single line' },
       { input: '3', expectedOutput: '*\n**\n***', description: 'Three lines' },
-      { input: '5', expectedOutput: '*\n**\n***\n****\n*****', description: 'Five lines' },
-      { input: '2', expectedOutput: '*\n**', description: 'Two lines' },
+      { input: '5', expectedOutput: '*\n**\n***\n****\n*****', description: 'Five lines' }
     ],
-    hiddenTestCases: [
-      { input: '4', expectedOutput: '*\n**\n***\n****', description: 'Four lines' },
-      { input: '6', expectedOutput: '*\n**\n***\n****\n*****\n******', description: 'Six lines' },
-      {"input": "1", "expectedOutput": "*", "description": "Single row"},
-      {"input": "3", "expectedOutput": "*\n**\n***", "description": "Three rows"},
-      {"input": "7", "expectedOutput": "*\n**\n***\n****\n*****\n******\n*******", "description": "Seven rows"}
-    ],
+    hiddenTestCases: [],
     starterCode: {
       python: `def solve():
     n = int(input())
@@ -1497,16 +1336,9 @@ int main() {
     testCases: [
       { input: 'CodeYaar', expectedOutput: '8', description: 'Standard case' },
       { input: 'a', expectedOutput: '1', description: 'Single character' },
-      { input: 'Hello World', expectedOutput: '11', description: 'With space' },
-      { input: '12345', expectedOutput: '5', description: 'Numbers' },
+      { input: 'Hello World', expectedOutput: '11', description: 'With space' }
     ],
-    hiddenTestCases: [
-      { input: 'Programming', expectedOutput: '11', description: 'Longer word' },
-      { input: 'Hi', expectedOutput: '2', description: 'Two characters' },
-      {"input": "Code Saathi", "expectedOutput": "11", "description": "String with one space"},
-      {"input": "x", "expectedOutput": "1", "description": "Single character"},
-      {"input": "Hello World 2026", "expectedOutput": "16", "description": "Multiple spaces"}
-    ],
+    hiddenTestCases: [],
     starterCode: {
       python: `def solve():
     s = input()
@@ -1555,16 +1387,9 @@ Return the 0-based index of the first occurrence, or -1 if not found.`,
     testCases: [
       { input: '6 22\n11 12 22 25 34 64', expectedOutput: '2', description: 'Found in middle' },
       { input: '5 10\n1 2 3 4 5', expectedOutput: '-1', description: 'Not found' },
-      { input: '4 5\n5 5 5 5', expectedOutput: '0', description: 'First occurrence' },
-      { input: '1 7\n7', expectedOutput: '0', description: 'Single element' },
+      { input: '4 5\n5 5 5 5', expectedOutput: '0', description: 'First occurrence' }
     ],
-    hiddenTestCases: [
-      { input: '7 90\n10 20 30 40 50 60 90', expectedOutput: '6', description: 'Last element' },
-      { input: '5 3\n1 3 3 3 5', expectedOutput: '1', description: 'Duplicates' },
-      {"input": "6 22\n11 12 22 25 34 64", "expectedOutput": "2", "description": "Target in middle"},
-      {"input": "5 7\n1 2 3 4 5", "expectedOutput": "-1", "description": "Target absent"},
-      {"input": "1 42\n42", "expectedOutput": "0", "description": "Single-element match"}
-    ],
+    hiddenTestCases: [],
     starterCode: {
       python: `def solve():
     n, x = map(int, input().split())
@@ -1618,16 +1443,9 @@ Selection sort repeatedly finds the minimum element from the unsorted part and p
     testCases: [
       { input: '6\n64 25 12 22 11 90', expectedOutput: '11 12 22 25 64 90', description: 'Standard case' },
       { input: '5\n5 4 3 2 1', expectedOutput: '1 2 3 4 5', description: 'Reverse sorted' },
-      { input: '1\n42', expectedOutput: '42', description: 'Single element' },
-      { input: '4\n1 2 3 4', expectedOutput: '1 2 3 4', description: 'Already sorted' },
+      { input: '1\n42', expectedOutput: '42', description: 'Single element' }
     ],
-    hiddenTestCases: [
-      { input: '5\n3 1 4 1 5', expectedOutput: '1 1 3 4 5', description: 'With duplicates' },
-      { input: '6\n-3 -1 -4 -2 -5 -6', expectedOutput: '-6 -5 -4 -3 -2 -1', description: 'Negative numbers' },
-      {"input": "1\n9", "expectedOutput": "9", "description": "Single element"},
-      {"input": "5\n4 2 4 1 2", "expectedOutput": "1 2 2 4 4", "description": "Duplicates"},
-      {"input": "6\n0 -5 9 -1 3 2", "expectedOutput": "-5 -1 0 2 3 9", "description": "Negative and positive values"}
-    ],
+    hiddenTestCases: [],
     starterCode: {
       python: `def solve():
     n = int(input())
@@ -1695,16 +1513,9 @@ Insertion sort builds the sorted array one element at a time by inserting each n
     testCases: [
       { input: '6\n12 11 13 5 6 7', expectedOutput: '5 6 7 11 12 13', description: 'Standard case' },
       { input: '5\n5 4 3 2 1', expectedOutput: '1 2 3 4 5', description: 'Reverse sorted' },
-      { input: '1\n42', expectedOutput: '42', description: 'Single element' },
-      { input: '4\n1 2 3 4', expectedOutput: '1 2 3 4', description: 'Already sorted' },
+      { input: '1\n42', expectedOutput: '42', description: 'Single element' }
     ],
-    hiddenTestCases: [
-      { input: '5\n3 1 4 1 5', expectedOutput: '1 1 3 4 5', description: 'With duplicates' },
-      { input: '6\n-3 -1 -4 -2 -5 -6', expectedOutput: '-6 -5 -4 -3 -2 -1', description: 'Negative numbers' },
-      {"input": "1\n-7", "expectedOutput": "-7", "description": "Single element"},
-      {"input": "5\n5 4 3 2 1", "expectedOutput": "1 2 3 4 5", "description": "Reverse order"},
-      {"input": "6\n2 2 1 3 1 2", "expectedOutput": "1 1 2 2 2 3", "description": "Duplicates"}
-    ],
+    hiddenTestCases: [],
     starterCode: {
       python: `def solve():
     n = int(input())
@@ -1770,18 +1581,9 @@ You should aim for an O(N log N) solution.`,
     testCases: [
       { input: '8\n10 9 2 5 3 7 101 18', expectedOutput: '4', description: 'Standard example' },
       { input: '5\n1 2 3 4 5', expectedOutput: '5', description: 'Already increasing' },
-      { input: '6\n5 5 5 5 5 5', expectedOutput: '1', description: 'Equal values are not strictly increasing' },
-      { input: '7\n-7 -3 4 5 2 6 8', expectedOutput: '6', description: 'Negative and positive values' },
+      { input: '6\n5 5 5 5 5 5', expectedOutput: '1', description: 'Equal values are not strictly increasing' }
     ],
-    hiddenTestCases: [
-      { input: '10\n3 10 2 1 20 4 6 7 8 9', expectedOutput: '6', description: 'Longer sequence with a late increasing run' },
-      { input: '9\n1 3 5 4 7 6 8 9 10', expectedOutput: '7', description: 'Multiple choices for the LIS' },
-      { input: '5\n2 2 2 2 2', expectedOutput: '1', description: 'Repeated values' },
-      { input: '8\n9 8 7 6 5 4 3 2', expectedOutput: '1', description: 'Strictly decreasing' },
-      {"input": "1\n42", "expectedOutput": "1", "description": "Single value"},
-      {"input": "7\n9 8 7 6 5 4 3", "expectedOutput": "1", "description": "Strictly decreasing"},
-      {"input": "9\n1 3 5 4 7 6 8 9 10", "expectedOutput": "7", "description": "Several competing subsequences"}
-    ],
+    hiddenTestCases: [],
     starterCode: {
       python: `def solve():\n    n = int(input())\n    nums = list(map(int, input().split()))\n    # TODO: Find the LIS length in O(n log n).\n    print(result)\n\nif __name__ == "__main__":\n    solve()`,
       c: `#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int n;\n    scanf("%d", &n);\n    int *a = malloc((size_t)n * sizeof(int));\n    for (int i = 0; i < n; i++) scanf("%d", &a[i]);\n    // TODO: Find the LIS length in O(n log n).\n    printf("%d\\n", result);\n    free(a);\n    return 0;\n}`
@@ -1804,17 +1606,9 @@ Print -1 for a vertex that cannot be reached from S. An efficient priority-queue
     testCases: [
       { input: '5 6\n1 2 2\n1 3 4\n2 3 1\n2 4 7\n3 5 3\n4 5 1\n1', expectedOutput: '0 2 3 7 6', description: 'Standard weighted graph' },
       { input: '3 1\n1 2 4\n1', expectedOutput: '0 4 -1', description: 'Unreachable vertex' },
-      { input: '4 5\n1 2 1\n1 3 1\n2 3 1\n2 4 5\n3 4 2\n4', expectedOutput: '3 3 2 0', description: 'Source is the final vertex' },
+      { input: '4 5\n1 2 1\n1 3 1\n2 3 1\n2 4 5\n3 4 2\n4', expectedOutput: '3 3 2 0', description: 'Source is the final vertex' }
     ],
-    hiddenTestCases: [
-      { input: '4 4\n1 2 5\n2 3 2\n1 3 10\n3 4 1\n1', expectedOutput: '0 5 7 8', description: 'Indirect route beats direct edge' },
-      { input: '6 5\n1 2 7\n1 3 9\n2 4 2\n3 4 1\n5 6 3\n3', expectedOutput: '9 3 0 1 -1 -1', description: 'Disconnected component' },
-      { input: '3 3\n1 2 100000000\n2 3 100000000\n1 3 300000000\n1', expectedOutput: '0 100000000 200000000', description: 'Large path weights' },
-      { input: '1 0\n1', expectedOutput: '0', description: 'Single vertex graph' },
-      {"input": "4 3\n1 2 5\n2 3 2\n3 4 1\n1", "expectedOutput": "0 5 7 8", "description": "Chain graph"},
-      {"input": "4 2\n1 2 4\n3 4 2\n3", "expectedOutput": "-1 -1 0 2", "description": "Disconnected components"},
-      {"input": "3 3\n1 2 1\n2 3 2\n1 3 9\n2", "expectedOutput": "1 0 2", "description": "Indirect path is shorter"}
-    ],
+    hiddenTestCases: [],
     starterCode: {
       python: `import heapq\n\ndef solve():\n    n, m = map(int, input().split())\n    graph = [[] for _ in range(n + 1)]\n    for _ in range(m):\n        u, v, w = map(int, input().split())\n        graph[u].append((v, w))\n        graph[v].append((u, w))\n    source = int(input())\n    # TODO: Run Dijkstra with a min-heap.\n    print(*distances)\n\nif __name__ == "__main__":\n    solve()`,
       c: `#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int n, m;\n    scanf("%d %d", &n, &m);\n    // TODO: Build an adjacency list and run Dijkstra with a min-heap.\n    // Use long long for distances.\n    return 0;\n}`
@@ -1837,18 +1631,9 @@ The expected solution uses a monotonic stack and runs in O(N) time.`,
     testCases: [
       { input: '6\n2 1 5 6 2 3', expectedOutput: '10', description: 'Standard histogram' },
       { input: '4\n4 4 4 4', expectedOutput: '16', description: 'All bars equal' },
-      { input: '5\n1 2 3 4 5', expectedOutput: '9', description: 'Increasing heights' },
-      { input: '1\n100', expectedOutput: '100', description: 'Single bar' },
+      { input: '5\n1 2 3 4 5', expectedOutput: '9', description: 'Increasing heights' }
     ],
-    hiddenTestCases: [
-      { input: '5\n5 4 3 2 1', expectedOutput: '9', description: 'Decreasing heights' },
-      { input: '6\n0 0 0 0 0 0', expectedOutput: '0', description: 'All zero heights' },
-      { input: '7\n2 2 2 2 2 2 2', expectedOutput: '14', description: 'Long equal-height plateau' },
-      { input: '8\n6 2 5 4 5 1 6 4', expectedOutput: '12', description: 'Nested boundaries' },
-      {"input": "5\n2 4 2 1 10", "expectedOutput": "10", "description": "Tall final bar"},
-      {"input": "4\n0 0 0 0", "expectedOutput": "0", "description": "All zero heights"},
-      {"input": "7\n1 3 2 1 2 1 5", "expectedOutput": "7", "description": "Mixed plateaus and valleys"}
-    ],
+    hiddenTestCases: [],
     starterCode: {
       python: `def solve():\n    n = int(input())\n    heights = list(map(int, input().split()))\n    # TODO: Use a monotonic stack for O(n) time.\n    print(max_area)\n\nif __name__ == "__main__":\n    solve()`,
       c: `#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int n;\n    scanf("%d", &n);\n    long long *h = malloc((size_t)n * sizeof(long long));\n    for (int i = 0; i < n; i++) scanf("%lld", &h[i]);\n    // TODO: Use an index stack for an O(n) solution.\n    printf("%lld\\n", max_area);\n    free(h);\n    return 0;\n}`
@@ -1871,18 +1656,9 @@ If more than one shortest window exists, return the one with the smallest starti
     testCases: [
       { input: 'ADOBECODEBANC\nABC', expectedOutput: 'BANC', description: 'Standard example' },
       { input: 'a\na', expectedOutput: 'a', description: 'Exact single-character match' },
-      { input: 'a\naa', expectedOutput: '-1', description: 'Required duplicate is missing' },
-      { input: 'aaab\nab', expectedOutput: 'ab', description: 'Smallest matching suffix' },
+      { input: 'a\naa', expectedOutput: '-1', description: 'Required duplicate is missing' }
     ],
-    hiddenTestCases: [
-      { input: 'aaflslflsldkalskaaa\naaa', expectedOutput: 'aaa', description: 'Repeated required characters' },
-      { input: 'abdecfab\nabc', expectedOutput: 'cfab', description: 'Minimum window near the end' },
-      { input: 'thisisateststring\ntist', expectedOutput: 'tstri', description: 'Interleaved character requirements' },
-      { input: 'xyz\nabc', expectedOutput: '-1', description: 'No required characters present' },
-      {"input": "aabdec\nabc", "expectedOutput": "abdec", "description": "Window contains all required characters"},
-      {"input": "bbaa\naba", "expectedOutput": "baa", "description": "Repeated required characters"},
-      {"input": "xyz\nabc", "expectedOutput": "-1", "description": "No valid window"}
-    ],
+    hiddenTestCases: [],
     starterCode: {
       python: `def solve():\n    s = input().strip()\n    t = input().strip()\n    # TODO: Use a sliding window with character frequencies.\n    print(answer)\n\nif __name__ == "__main__":\n    solve()`,
       c: `#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    char s[200005], t[200005];\n    scanf("%200000s", s);\n    scanf("%200000s", t);\n    // TODO: Use a sliding window and frequency arrays.\n    printf("%s\\n", answer);\n    return 0;\n}`

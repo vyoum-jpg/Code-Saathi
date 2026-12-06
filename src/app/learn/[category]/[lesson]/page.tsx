@@ -308,7 +308,15 @@ print(is_even(4))            # Should print True
 print(is_even(7))            # Should print False`,
     },
     concepts: ['Function Definition', 'Parameters', 'Return Values', 'Default Parameters', 'Scope'],
-    practiceProblems: [],
+    practiceProblems: [
+      {
+        title: 'Add Two Numbers with a Function',
+        description: 'Read two integers, implement add(a, b), and print the returned sum.',
+        starterCode: {
+          python: 'a, b = map(int, input().split())\ndef add(a, b):\n    # TODO: return the sum of a and b\n    return 0\n\nprint(add(a, b))',
+        },
+      },
+    ],
   },
   'data-structures': {
     id: 'data-structures',
@@ -621,7 +629,7 @@ const additionalLessonContents: Record<string, LessonContent> = {
 type PracticeTestCase = { input: string; expectedOutput: string; description: string };
 
 // Learn verification is intentionally local to the lesson exercise: it never writes Arena or lesson progress.
-type PracticeVerificationResult = { input: string; expected: string; actual: string; passed: boolean; status: string };
+type PracticeVerificationResult = { input: string; expected: string; actual: string; passed: boolean; status: string; description?: string };
 
 export default function LessonPage() {
   const params = useParams();
@@ -633,9 +641,11 @@ export default function LessonPage() {
   const [output, setOutput] = useState<string | undefined>();
   const [error, setError] = useState<string | undefined>();
   const [running, setRunning] = useState(false);
-  const [activeTab, setActiveTab] = useState<'learn' | 'practice' | 'chat'>('learn');
-  const [activePracticeIndex, setActivePracticeIndex] = useState<number | null>(null);
+  const [activeTab, setActiveTab] = useState<'learn' | 'practice' | 'chat'>('practice');
+  const [activePracticeIndex, setActivePracticeIndex] = useState<number | null>(0);
   const [verificationResults, setVerificationResults] = useState<PracticeVerificationResult[] | null>(null);
+  const [customInput, setCustomInput] = useState('Code Saathi\n19\n');
+  const [useCustomInput, setUseCustomInput] = useState(true);
 
   const { setMode, addMessage, completeLesson, progress } = useYaarStore();
   const { user } = useAuth();
@@ -658,9 +668,12 @@ export default function LessonPage() {
   }, [activePracticeIndex, language, lesson, selectedPractice, selectedPracticeConfig]);
 
   useEffect(() => {
-    setActivePracticeIndex(null);
+    setActivePracticeIndex(lesson?.practiceProblems.length ? 0 : null);
     setVerificationResults(null);
-  }, [lessonKey]);
+    // Provide usable sample stdin for the introductory input() lesson.
+    setCustomInput(lessonKey === 'python-basics' ? 'Code Saathi\n19\n' : '');
+    setUseCustomInput(lessonKey === 'python-basics');
+  }, [lessonKey, lesson?.practiceProblems.length]);
 
   const handleMarkComplete = useCallback(async () => {
     const codeSubmissions = progress[lessonKey]?.codeSubmissions || [];
@@ -683,6 +696,10 @@ export default function LessonPage() {
     setVerificationResults(null);
 
     try {
+      if (selectedPracticeKey && !selectedPracticeHasVerifier) {
+        throw new Error('This Learn exercise is missing its three-test verifier. Please report this lesson to the site administrator.');
+      }
+
       if (selectedPracticeKey && selectedPracticeHasVerifier) {
         const response = await fetch('/api/learn/verify', {
           method: 'POST',
@@ -693,7 +710,7 @@ export default function LessonPage() {
         if (!response.ok) throw new Error(data.error || data.compileError || 'Practice verification failed.');
         if (data.compileError) {
           setError(`${data.verdict || 'Compilation Error'}: ${data.compileError}`);
-          setVerificationResults([]);
+          setVerificationResults(Array.isArray(data.results) && data.results.length === 3 ? data.results : []);
           return;
         }
         if (!Array.isArray(data.results) || data.results.length !== 3 || data.total !== 3) {
@@ -704,7 +721,7 @@ export default function LessonPage() {
         if (data.verdict === 'Accepted' && passed === 3) {
           setOutput('All 3 practice test cases passed.');
         } else {
-          setError(`${data.verdict || 'Wrong Answer'}: ${passed}/3 practice test cases passed.`);
+          setError(`${data.verdict || 'Wrong Answer'}: ${passed}/3 practice test cases passed.${data.error ? ` ${data.error}` : ''}`);
         }
         return;
       }
@@ -712,18 +729,23 @@ export default function LessonPage() {
       const response = await fetch('/api/execute', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code, language }),
+        body: JSON.stringify({ code, language, input: useCustomInput ? customInput : '' }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Execution failed.');
       if (data.output) setOutput(data.output);
-      if (data.error) setError(data.error);
+      if (data.error) {
+        const message = String(data.error);
+        setError(/EOFError|end of file|no data available/i.test(message)
+          ? 'Your program requested input, but no input was supplied. Enable Custom Input and enter the required values, one per line.'
+          : message);
+      }
     } catch (err) {
       setError('Execution failed: ' + (err instanceof Error ? err.message : 'Unknown error'));
     } finally {
       setRunning(false);
     }
-  }, [code, language, running, selectedPracticeKey, selectedPracticeHasVerifier]);
+  }, [code, language, running, selectedPracticeKey, selectedPracticeHasVerifier, useCustomInput, customInput]);
 
   const handleFormat = useCallback(() => {
     // Monaco auto-formats on Shift+Alt+F
@@ -921,7 +943,13 @@ export default function LessonPage() {
               Learn
             </button>
             <button
-              onClick={() => setActiveTab('practice')}
+              onClick={() => {
+                if (activePracticeIndex === null && lesson.practiceProblems.length > 0) {
+                  setActivePracticeIndex(0);
+                  setVerificationResults(null);
+                }
+                setActiveTab('practice');
+              }}
               className={cn(
                 'px-4 py-2 text-sm font-medium border-b-2 transition-colors',
                 activeTab === 'practice'
@@ -973,6 +1001,7 @@ export default function LessonPage() {
                                 setOutput(undefined);
                                 setError(undefined);
                                 setCode(learnPracticeExercises[`${lessonKey}:${index}`]?.starterCode[language] || problem.starterCode[language] || '');
+                                setUseCustomInput(false);
                                 setActiveTab('practice');
                               }}
                               className="text-sm text-primary hover:underline"
@@ -995,6 +1024,8 @@ export default function LessonPage() {
                   language={language}
                   onLanguageChange={handleLanguageChange}
                   onRun={handleRun}
+                  runLabel={selectedPracticeHasVerifier ? 'Check 3 Tests' : 'Run'}
+                  showCustomInputPanel={false}
                   onFormat={handleFormat}
                   onClear={handleClear}
                   running={running}
@@ -1034,12 +1065,15 @@ export default function LessonPage() {
                           </span>
                         )}
                       </div>
+                      {!verificationResults && (
+                        <p className="mb-2 text-xs text-muted-foreground">Click Check 3 Tests to run this exercise against three independent inputs.</p>
+                      )}
                       {verificationResults && verificationResults.length > 0 && (
                         <div className="max-h-40 overflow-y-auto space-y-2">
                           {verificationResults.map((test, index) => (
                             <div key={index} className="rounded border bg-background p-2 text-xs font-mono">
                               <div className="flex items-center justify-between mb-1">
-                                <span className="text-muted-foreground">Test {index + 1}</span>
+                                <span className="text-muted-foreground">Test {index + 1}{test.description ? ` · ${test.description}` : ''}</span>
                                 <span className={test.passed ? 'text-green-500' : 'text-red-400'}>{test.passed ? 'Passed' : test.status}</span>
                               </div>
                               <p><span className="text-muted-foreground">Input: </span>{test.input || '(empty)'}</p>

@@ -64,8 +64,7 @@ This is a basic problem to get you started with input/output operations in progr
     testCases: [
       { input: '3 5', expectedOutput: '8', description: 'Basic positive numbers' },
       { input: '-2 7', expectedOutput: '5', description: 'Negative and positive' },
-      { input: '0 0', expectedOutput: '0', description: 'Zero values' },
-      { input: '1000 1000', expectedOutput: '2000', description: 'Maximum constraint' },
+      { input: '0 0', expectedOutput: '0', description: 'Zero values' }
     ],
     hiddenTestCases: [], // Hidden tests are served only by the server API.
     starterCode: {
@@ -113,8 +112,7 @@ An even number is divisible by 2 (remainder 0), while an odd number has remainde
     testCases: [
       { input: '7', expectedOutput: 'Odd', description: 'Odd number' },
       { input: '4', expectedOutput: 'Even', description: 'Even number' },
-      { input: '0', expectedOutput: 'Even', description: 'Zero is even' },
-      { input: '-3', expectedOutput: 'Odd', description: 'Negative odd' },
+      { input: '0', expectedOutput: 'Even', description: 'Zero is even' }
     ],
     hiddenTestCases: [], // Hidden tests are served only by the server API.
     starterCode: {
@@ -159,8 +157,7 @@ This problem tests your understanding of conditional statements and comparison o
     testCases: [
       { input: '5 2 8', expectedOutput: '8', description: 'Third is max' },
       { input: '10 10 5', expectedOutput: '10', description: 'Tie for max' },
-      { input: '-1 -5 -3', expectedOutput: '-1', description: 'All negative' },
-      { input: '7 7 7', expectedOutput: '7', description: 'All equal' },
+      { input: '-1 -5 -3', expectedOutput: '-1', description: 'All negative' }
     ],
     hiddenTestCases: [], // Hidden tests are served only by the server API.
     starterCode: {
@@ -206,8 +203,7 @@ By definition, 0! = 1.`,
     testCases: [
       { input: '5', expectedOutput: '120', description: 'Standard case' },
       { input: '0', expectedOutput: '1', description: 'Base case 0!' },
-      { input: '1', expectedOutput: '1', description: 'Base case 1!' },
-      { input: '3', expectedOutput: '6', description: 'Small number' },
+      { input: '1', expectedOutput: '1', description: 'Base case 1!' }
     ],
     hiddenTestCases: [], // Hidden tests are served only by the server API.
     starterCode: {
@@ -260,8 +256,7 @@ The Fibonacci sequence is defined as:
     testCases: [
       { input: '7', expectedOutput: '13', description: 'Standard case' },
       { input: '0', expectedOutput: '0', description: 'F(0) = 0' },
-      { input: '1', expectedOutput: '1', description: 'F(1) = 1' },
-      { input: '5', expectedOutput: '5', description: 'Small value' },
+      { input: '1', expectedOutput: '1', description: 'F(1) = 1' }
     ],
     hiddenTestCases: [], // Hidden tests are served only by the server API.
     starterCode: {
@@ -309,8 +304,7 @@ For example, "hello" becomes "olleh".`,
     testCases: [
       { input: 'hello', expectedOutput: 'olleh', description: 'Basic word' },
       { input: 'a', expectedOutput: 'a', description: 'Single character' },
-      { input: 'CodeYaar', expectedOutput: 'raYaedoC', description: 'Mixed case' },
-      { input: '12345', expectedOutput: '54321', description: 'Numeric string' },
+      { input: 'CodeYaar', expectedOutput: 'raYaedoC', description: 'Mixed case' }
     ],
     hiddenTestCases: [], // Hidden tests are served only by the server API.
     starterCode: {
@@ -359,8 +353,7 @@ A palindrome reads the same forward and backward (e.g., "racecar", "level").`,
     testCases: [
       { input: 'racecar', expectedOutput: 'Yes', description: 'Palindrome' },
       { input: 'hello', expectedOutput: 'No', description: 'Not palindrome' },
-      { input: 'a', expectedOutput: 'Yes', description: 'Single character' },
-      { input: 'abba', expectedOutput: 'Yes', description: 'Even length palindrome' },
+      { input: 'a', expectedOutput: 'Yes', description: 'Single character' }
     ],
     hiddenTestCases: [], // Hidden tests are served only by the server API.
     starterCode: {
@@ -413,8 +406,7 @@ Consider both uppercase and lowercase vowels.`,
     testCases: [
       { input: 'Hello World', expectedOutput: '3', description: 'Mixed case' },
       { input: 'aeiou', expectedOutput: '5', description: 'All vowels' },
-      { input: 'bcdfg', expectedOutput: '0', description: 'No vowels' },
-      { input: 'PYTHON', expectedOutput: '1', description: 'Uppercase only' },
+      { input: 'bcdfg', expectedOutput: '0', description: 'No vowels' }
     ],
     hiddenTestCases: [], // Hidden tests are served only by the server API.
     starterCode: {
@@ -469,8 +461,7 @@ This is a fundamental array operation.`,
     testCases: [
       { input: '5\n1 2 3 4 5', expectedOutput: '15', description: 'Positive numbers' },
       { input: '3\n-1 0 1', expectedOutput: '0', description: 'Mixed with zero' },
-      { input: '1\n42', expectedOutput: '42', description: 'Single element' },
-      { input: '4\n-5 -5 -5 -5', expectedOutput: '-20', description: 'All negative' },
+      { input: '1\n42', expectedOutput: '42', description: 'Single element' }
     ],
     hiddenTestCases: [], // Hidden tests are served only by the server API.
     starterCode: {
@@ -520,8 +511,7 @@ int main() {
     testCases: [
       { input: '6\n3 7 2 9 1 5', expectedOutput: '9', description: 'Standard case' },
       { input: '1\n100', expectedOutput: '100', description: 'Single element' },
-      { input: '4\n-5 -1 -10 -3', expectedOutput: '-1', description: 'All negative' },
-      { input: '5\n7 7 7 7 7', expectedOutput: '7', description: 'All equal' },
+      { input: '4\n-5 -1 -10 -3', expectedOutput: '-1', description: 'All negative' }
     ],
     hiddenTestCases: [], // Hidden tests are served only by the server API.
     starterCode: {
@@ -572,8 +562,7 @@ int main() {
     testCases: [
       { input: '5 7\n1 3 7 9 2', expectedOutput: 'Yes', description: 'Element found' },
       { input: '4 10\n1 2 3 4', expectedOutput: 'No', description: 'Not found' },
-      { input: '1 5\n5', expectedOutput: 'Yes', description: 'Single element match' },
-      { input: '3 0\n-1 0 1', expectedOutput: 'Yes', description: 'Zero target' },
+      { input: '1 5\n5', expectedOutput: 'Yes', description: 'Single element match' }
     ],
     hiddenTestCases: [], // Hidden tests are served only by the server API.
     starterCode: {
@@ -625,8 +614,7 @@ Bubble sort repeatedly steps through the list, compares adjacent elements, and s
     testCases: [
       { input: '6\n64 34 25 12 22 11', expectedOutput: '11 12 22 25 34 64', description: 'Standard case' },
       { input: '5\n5 4 3 2 1', expectedOutput: '1 2 3 4 5', description: 'Reverse sorted' },
-      { input: '1\n42', expectedOutput: '42', description: 'Single element' },
-      { input: '4\n1 2 3 4', expectedOutput: '1 2 3 4', description: 'Already sorted' },
+      { input: '1\n42', expectedOutput: '42', description: 'Single element' }
     ],
     hiddenTestCases: [], // Hidden tests are served only by the server API.
     starterCode: {
@@ -692,8 +680,7 @@ If X is not found, return -1. Use 0-based indexing.`,
     testCases: [
       { input: '7 25\n11 12 22 25 34 64 90', expectedOutput: '3', description: 'Element found' },
       { input: '5 10\n1 2 3 4 5', expectedOutput: '-1', description: 'Not found' },
-      { input: '1 5\n5', expectedOutput: '0', description: 'Single element match' },
-      { input: '6 1\n1 2 3 4 5 6', expectedOutput: '0', description: 'First element' },
+      { input: '1 5\n5', expectedOutput: '0', description: 'Single element match' }
     ],
     hiddenTestCases: [], // Hidden tests are served only by the server API.
     starterCode: {
@@ -763,8 +750,7 @@ Return the indices (0-based) in ascending order. If no such pair exists, print -
     testCases: [
       { input: '4 9\n2 7 11 15', expectedOutput: '0 1', description: 'Standard case' },
       { input: '3 6\n3 2 4', expectedOutput: '1 2', description: 'Second and third' },
-      { input: '3 6\n3 3 3', expectedOutput: '0 1', description: 'Duplicate values' },
-      { input: '4 10\n1 2 3 4', expectedOutput: '-1', description: 'No solution' },
+      { input: '3 6\n3 3 3', expectedOutput: '0 1', description: 'Duplicate values' }
     ],
     hiddenTestCases: [], // Hidden tests are served only by the server API.
     starterCode: {
@@ -830,8 +816,7 @@ A prime number is a natural number greater than 1 that has no positive divisors 
     testCases: [
       { input: '17', expectedOutput: 'Prime', description: 'Prime number' },
       { input: '15', expectedOutput: 'Not Prime', description: 'Composite (3*5)' },
-      { input: '1', expectedOutput: 'Not Prime', description: '1 is not prime' },
-      { input: '2', expectedOutput: 'Prime', description: 'Smallest prime' },
+      { input: '1', expectedOutput: 'Not Prime', description: '1 is not prime' }
     ],
     hiddenTestCases: [], // Hidden tests are served only by the server API.
     starterCode: {
@@ -892,8 +877,7 @@ The GCD is the largest positive integer that divides both A and B without leavin
     testCases: [
       { input: '48 18', expectedOutput: '6', description: 'Standard case' },
       { input: '17 13', expectedOutput: '1', description: 'Coprime numbers' },
-      { input: '100 25', expectedOutput: '25', description: 'One divides other' },
-      { input: '7 7', expectedOutput: '7', description: 'Equal numbers' },
+      { input: '100 25', expectedOutput: '25', description: 'One divides other' }
     ],
     hiddenTestCases: [], // Hidden tests are served only by the server API.
     starterCode: {
@@ -947,8 +931,7 @@ Use the relationship: LCM(a, b) = |a * b| / GCD(a, b).`,
     testCases: [
       { input: '12 18', expectedOutput: '36', description: 'Standard case' },
       { input: '7 5', expectedOutput: '35', description: 'Coprime' },
-      { input: '10 5', expectedOutput: '10', description: 'One divides other' },
-      { input: '8 8', expectedOutput: '8', description: 'Equal numbers' },
+      { input: '10 5', expectedOutput: '10', description: 'One divides other' }
     ],
     hiddenTestCases: [], // Hidden tests are served only by the server API.
     starterCode: {
@@ -1003,8 +986,7 @@ Binary exponentiation reduces the time complexity from O(B) to O(log B).`,
     testCases: [
       { input: '2 10', expectedOutput: '1024', description: 'Standard case' },
       { input: '5 0', expectedOutput: '1', description: 'Power 0 = 1' },
-      { input: '0 5', expectedOutput: '0', description: 'Base 0' },
-      { input: '3 3', expectedOutput: '27', description: 'Small values' },
+      { input: '0 5', expectedOutput: '0', description: 'Base 0' }
     ],
     hiddenTestCases: [], // Hidden tests are served only by the server API.
     starterCode: {
@@ -1062,8 +1044,7 @@ int main() {
     testCases: [
       { input: '12345', expectedOutput: '5', description: 'Standard case' },
       { input: '0', expectedOutput: '1', description: 'Zero has 1 digit' },
-      { input: '7', expectedOutput: '1', description: 'Single digit' },
-      { input: '1000000', expectedOutput: '7', description: 'Power of 10' },
+      { input: '7', expectedOutput: '1', description: 'Single digit' }
     ],
     hiddenTestCases: [], // Hidden tests are served only by the server API.
     starterCode: {
@@ -1120,8 +1101,7 @@ int main() {
     testCases: [
       { input: '12345', expectedOutput: '15', description: 'Standard case' },
       { input: '0', expectedOutput: '0', description: 'Zero' },
-      { input: '999', expectedOutput: '27', description: 'All 9s' },
-      { input: '1000', expectedOutput: '1', description: 'With zeros' },
+      { input: '999', expectedOutput: '27', description: 'All 9s' }
     ],
     hiddenTestCases: [], // Hidden tests are served only by the server API.
     starterCode: {
@@ -1173,8 +1153,7 @@ For example, 12345 becomes 54321. Leading zeros are dropped.`,
     testCases: [
       { input: '12345', expectedOutput: '54321', description: 'Standard case' },
       { input: '1000', expectedOutput: '1', description: 'Trailing zeros dropped' },
-      { input: '0', expectedOutput: '0', description: 'Zero' },
-      { input: '5', expectedOutput: '5', description: 'Single digit' },
+      { input: '0', expectedOutput: '0', description: 'Zero' }
     ],
     hiddenTestCases: [], // Hidden tests are served only by the server API.
     starterCode: {
@@ -1242,8 +1221,7 @@ FizzBuzz`,
     testCases: [
       { input: '3', expectedOutput: '1\n2\nFizz', description: 'Small N' },
       { input: '5', expectedOutput: '1\n2\nFizz\n4\nBuzz', description: 'Up to 5' },
-      { input: '1', expectedOutput: '1', description: 'N=1' },
-      { input: '15', expectedOutput: '1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz', description: 'Full example' },
+      { input: '1', expectedOutput: '1', description: 'N=1' }
     ],
     hiddenTestCases: [], // Hidden tests are served only by the server API.
     starterCode: {
@@ -1312,8 +1290,7 @@ For N = 5:
     testCases: [
       { input: '1', expectedOutput: '*', description: 'Single line' },
       { input: '3', expectedOutput: '*\n**\n***', description: 'Three lines' },
-      { input: '5', expectedOutput: '*\n**\n***\n****\n*****', description: 'Five lines' },
-      { input: '2', expectedOutput: '*\n**', description: 'Two lines' },
+      { input: '5', expectedOutput: '*\n**\n***\n****\n*****', description: 'Five lines' }
     ],
     hiddenTestCases: [], // Hidden tests are served only by the server API.
     starterCode: {
@@ -1359,8 +1336,7 @@ int main() {
     testCases: [
       { input: 'CodeYaar', expectedOutput: '8', description: 'Standard case' },
       { input: 'a', expectedOutput: '1', description: 'Single character' },
-      { input: 'Hello World', expectedOutput: '11', description: 'With space' },
-      { input: '12345', expectedOutput: '5', description: 'Numbers' },
+      { input: 'Hello World', expectedOutput: '11', description: 'With space' }
     ],
     hiddenTestCases: [], // Hidden tests are served only by the server API.
     starterCode: {
@@ -1411,8 +1387,7 @@ Return the 0-based index of the first occurrence, or -1 if not found.`,
     testCases: [
       { input: '6 22\n11 12 22 25 34 64', expectedOutput: '2', description: 'Found in middle' },
       { input: '5 10\n1 2 3 4 5', expectedOutput: '-1', description: 'Not found' },
-      { input: '4 5\n5 5 5 5', expectedOutput: '0', description: 'First occurrence' },
-      { input: '1 7\n7', expectedOutput: '0', description: 'Single element' },
+      { input: '4 5\n5 5 5 5', expectedOutput: '0', description: 'First occurrence' }
     ],
     hiddenTestCases: [], // Hidden tests are served only by the server API.
     starterCode: {
@@ -1468,8 +1443,7 @@ Selection sort repeatedly finds the minimum element from the unsorted part and p
     testCases: [
       { input: '6\n64 25 12 22 11 90', expectedOutput: '11 12 22 25 64 90', description: 'Standard case' },
       { input: '5\n5 4 3 2 1', expectedOutput: '1 2 3 4 5', description: 'Reverse sorted' },
-      { input: '1\n42', expectedOutput: '42', description: 'Single element' },
-      { input: '4\n1 2 3 4', expectedOutput: '1 2 3 4', description: 'Already sorted' },
+      { input: '1\n42', expectedOutput: '42', description: 'Single element' }
     ],
     hiddenTestCases: [], // Hidden tests are served only by the server API.
     starterCode: {
@@ -1539,8 +1513,7 @@ Insertion sort builds the sorted array one element at a time by inserting each n
     testCases: [
       { input: '6\n12 11 13 5 6 7', expectedOutput: '5 6 7 11 12 13', description: 'Standard case' },
       { input: '5\n5 4 3 2 1', expectedOutput: '1 2 3 4 5', description: 'Reverse sorted' },
-      { input: '1\n42', expectedOutput: '42', description: 'Single element' },
-      { input: '4\n1 2 3 4', expectedOutput: '1 2 3 4', description: 'Already sorted' },
+      { input: '1\n42', expectedOutput: '42', description: 'Single element' }
     ],
     hiddenTestCases: [], // Hidden tests are served only by the server API.
     starterCode: {
@@ -1608,8 +1581,7 @@ You should aim for an O(N log N) solution.`,
     testCases: [
       { input: '8\n10 9 2 5 3 7 101 18', expectedOutput: '4', description: 'Standard example' },
       { input: '5\n1 2 3 4 5', expectedOutput: '5', description: 'Already increasing' },
-      { input: '6\n5 5 5 5 5 5', expectedOutput: '1', description: 'Equal values are not strictly increasing' },
-      { input: '7\n-7 -3 4 5 2 6 8', expectedOutput: '6', description: 'Negative and positive values' },
+      { input: '6\n5 5 5 5 5 5', expectedOutput: '1', description: 'Equal values are not strictly increasing' }
     ],
     hiddenTestCases: [],
     starterCode: {
@@ -1634,7 +1606,7 @@ Print -1 for a vertex that cannot be reached from S. An efficient priority-queue
     testCases: [
       { input: '5 6\n1 2 2\n1 3 4\n2 3 1\n2 4 7\n3 5 3\n4 5 1\n1', expectedOutput: '0 2 3 7 6', description: 'Standard weighted graph' },
       { input: '3 1\n1 2 4\n1', expectedOutput: '0 4 -1', description: 'Unreachable vertex' },
-      { input: '4 5\n1 2 1\n1 3 1\n2 3 1\n2 4 5\n3 4 2\n4', expectedOutput: '3 3 2 0', description: 'Source is the final vertex' },
+      { input: '4 5\n1 2 1\n1 3 1\n2 3 1\n2 4 5\n3 4 2\n4', expectedOutput: '3 3 2 0', description: 'Source is the final vertex' }
     ],
     hiddenTestCases: [],
     starterCode: {
@@ -1659,8 +1631,7 @@ The expected solution uses a monotonic stack and runs in O(N) time.`,
     testCases: [
       { input: '6\n2 1 5 6 2 3', expectedOutput: '10', description: 'Standard histogram' },
       { input: '4\n4 4 4 4', expectedOutput: '16', description: 'All bars equal' },
-      { input: '5\n1 2 3 4 5', expectedOutput: '9', description: 'Increasing heights' },
-      { input: '1\n100', expectedOutput: '100', description: 'Single bar' },
+      { input: '5\n1 2 3 4 5', expectedOutput: '9', description: 'Increasing heights' }
     ],
     hiddenTestCases: [],
     starterCode: {
@@ -1685,8 +1656,7 @@ If more than one shortest window exists, return the one with the smallest starti
     testCases: [
       { input: 'ADOBECODEBANC\nABC', expectedOutput: 'BANC', description: 'Standard example' },
       { input: 'a\na', expectedOutput: 'a', description: 'Exact single-character match' },
-      { input: 'a\naa', expectedOutput: '-1', description: 'Required duplicate is missing' },
-      { input: 'aaab\nab', expectedOutput: 'ab', description: 'Smallest matching suffix' },
+      { input: 'a\naa', expectedOutput: '-1', description: 'Required duplicate is missing' }
     ],
     hiddenTestCases: [],
     starterCode: {

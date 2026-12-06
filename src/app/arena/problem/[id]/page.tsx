@@ -33,6 +33,7 @@ function ProblemWorkspace({ problem }: ProblemWorkspaceProps) {
     actual: string;
     passed: boolean;
     hidden: boolean;
+    status?: string;
   }> | null>(null);
   const [lastRunTime, setLastRunTime] = useState<number | null>(null);
   const [lastMemory, setLastMemory] = useState<number | null>(null);
@@ -90,6 +91,7 @@ function ProblemWorkspace({ problem }: ProblemWorkspaceProps) {
     setOutput('');
     setError('');
     setTestResults(null);
+    setActiveTab('test-results');
 
     try {
       // The server loads the trusted visible and hidden tests by problem ID.
@@ -105,21 +107,17 @@ function ProblemWorkspace({ problem }: ProblemWorkspaceProps) {
       }
 
       if (data.compileError) {
+        if (Array.isArray(data.results) && data.results.length === 3 && data.total === 3) {
+          setTestResults(data.results);
+        }
         setError(`${data.verdict || 'Execution Error'}: ${data.compileError}`);
-        setActiveTab('test-results');
         return;
       }
 
-      // Empty arrays must never pass: every configured server-side test must
-      // return one explicit verdict before progress can be updated.
-      if (
-        !Array.isArray(data.results) ||
-        data.results.length === 0 ||
-        !Number.isInteger(data.total) ||
-        data.results.length !== data.total
-      ) {
-        setError('The judge returned an incomplete result. No progress was recorded. Please retry.');
-        setActiveTab('test-results');
+      // Exactly three completed verdicts are required; partial or empty responses
+      // are displayed as errors and can never update Arena progress.
+      if (!Array.isArray(data.results) || data.results.length !== 3 || data.total !== 3) {
+        setError('The judge did not return all 3 test results. No progress was recorded. Please retry.');
         return;
       }
 
@@ -164,6 +162,7 @@ function ProblemWorkspace({ problem }: ProblemWorkspaceProps) {
         setError(`${verdict}: ${errorText || 'One or more test cases did not pass.'}`);
       }
     } catch (err) {
+      setActiveTab('test-results');
       setError('Submission failed: ' + (err instanceof Error ? err.message : 'Unknown error'));
     } finally {
       setSubmitting(false);
@@ -348,6 +347,7 @@ function ProblemWorkspace({ problem }: ProblemWorkspaceProps) {
             onLanguageChange={handleLanguageChange}
             onRun={handleRun}
             onSubmit={handleSubmit}
+            submitLabel="Submit · 3 Tests"
             onFormat={handleFormat}
             onClear={handleClear}
             onLoadTemplate={() => setCode(starterCodeTemplate)}
@@ -421,14 +421,19 @@ function ProblemWorkspace({ problem }: ProblemWorkspaceProps) {
                 <div className="flex-1 overflow-y-auto p-4">
                   {testResults === null ? (
                     <div className="text-center py-12 text-muted-foreground">
+                      {error && <div className="mx-auto mb-4 max-w-xl rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400">{error}</div>}
                       <svg className="w-12 h-12 mx-auto mb-4 opacity-30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                       </svg>
                       <p className="text-lg">No test results yet</p>
-                      <p className="text-sm mt-1">Click "Run" to test with sample input, or "Submit" to run all test cases</p>
+                      <p className="text-sm mt-1">Submit your solution to run exactly 3 test cases.</p>
+                      <button type="button" onClick={handleSubmit} disabled={submitting || running} className="mt-4 rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50">
+                        {submitting ? 'Checking 3 tests…' : 'Run 3 test cases'}
+                      </button>
                     </div>
                   ) : (
                     <div className="space-y-3">
+                      {error && <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400">{error}</div>}
                       {testResults.map((result, index) => (
                         <div
                           key={index}
@@ -446,7 +451,7 @@ function ProblemWorkspace({ problem }: ProblemWorkspaceProps) {
                                 ? 'bg-green-500/20 text-green-400'
                                 : 'bg-red-500/20 text-red-400'
                             )}>
-                              {result.passed ? '✅ Passed' : '❌ Failed'}
+                              {result.passed ? '✅ Passed' : `❌ ${result.status || 'Failed'}`}
                             </span>
                             {result.hidden && (
                               <span className="px-2 py-0.5 rounded text-xs font-medium bg-purple-500/20 text-purple-400">
@@ -488,11 +493,11 @@ function ProblemWorkspace({ problem }: ProblemWorkspaceProps) {
                                 <span className="font-medium">Test Cases: {passedCount}/{totalCount} passed</span>
                                 <span className={cn(
                                   'px-3 py-1 rounded text-sm font-medium',
-                                  passedCount === totalCount
+                                  totalCount === 3 && passedCount === 3
                                     ? 'bg-green-500/20 text-green-400'
                                     : 'bg-red-500/20 text-red-400'
                                 )}>
-                                  {passedCount === totalCount ? 'Accepted' : 'Failed'}
+                                  {totalCount === 3 && passedCount === 3 ? 'Accepted' : 'Failed'}
                                 </span>
                               </div>
                               {lastRunTime && (

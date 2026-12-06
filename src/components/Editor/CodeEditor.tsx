@@ -180,6 +180,9 @@ export function EditorToolbar({
   language,
   onLanguageChange,
   onRun,
+  runLabel,
+  submitLabel,
+  showCustomInputPanel = true,
   onSubmit,
   onFormat,
   onClear,
@@ -195,6 +198,9 @@ export function EditorToolbar({
   language: LanguageId;
   onLanguageChange: (lang: LanguageId) => void;
   onRun: () => void;
+  runLabel?: string;
+  submitLabel?: string;
+  showCustomInputPanel?: boolean;
   onSubmit?: () => void;
   onFormat: () => void;
   onClear: () => void;
@@ -268,7 +274,7 @@ export function EditorToolbar({
                   d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                 />
               </svg>
-              Running...
+              {runLabel ? 'Checking...' : 'Running...'}
             </>
           ) : (
             <>
@@ -276,7 +282,7 @@ export function EditorToolbar({
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
-              Run
+              {runLabel || 'Run'}
             </>
           )}
         </button>
@@ -309,14 +315,14 @@ export function EditorToolbar({
                     d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                   />
                 </svg>
-                Submitting...
+                {submitLabel ? 'Checking...' : 'Submitting...'}
               </>
             ) : (
               <>
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
                 </svg>
-                Submit
+                {submitLabel || 'Submit'}
               </>
             )}
           </button>
@@ -324,31 +330,33 @@ export function EditorToolbar({
       </div>
 
       {/* Custom Input Panel */}
-      <div className="flex items-center gap-2 p-1.5 bg-background/50 rounded-lg border border-border/50">
-        <label className="flex items-center gap-2 cursor-pointer text-sm">
-          <input
-            type="checkbox"
-            checked={useCustomInput}
-            onChange={onToggleCustomInput}
-            className="w-4 h-4 rounded border-border text-primary focus:ring-primary/50"
-            disabled={isBusy}
-          />
-          <span className="text-muted-foreground">Custom Input</span>
-        </label>
-        <div className="flex-1" />
-        {useCustomInput && (
-          <div className="flex items-center gap-2 flex-1 max-w-md">
-            <textarea
-              value={customInput}
-              onChange={(e) => onCustomInputChange?.(e.target.value)}
-              placeholder="Enter custom stdin (e.g., 5\\n1 2 3 4 5)"
-              className="flex-1 px-3 py-1.5 text-sm bg-background border rounded-lg focus-visible-ring font-mono resize-none min-h-[60px] max-h-[120px]"
+      {showCustomInputPanel && (
+        <div className="flex items-center gap-2 p-1.5 bg-background/50 rounded-lg border border-border/50">
+          <label className="flex items-center gap-2 cursor-pointer text-sm">
+            <input
+              type="checkbox"
+              checked={useCustomInput}
+              onChange={onToggleCustomInput}
+              className="w-4 h-4 rounded border-border text-primary focus:ring-primary/50"
               disabled={isBusy}
-              aria-label="Custom stdin input"
             />
-          </div>
-        )}
-      </div>
+            <span className="text-muted-foreground">Custom Input</span>
+          </label>
+          <div className="flex-1" />
+          {useCustomInput && (
+            <div className="flex items-center gap-2 flex-1 max-w-md">
+              <textarea
+                value={customInput}
+                onChange={(e) => onCustomInputChange?.(e.target.value)}
+                placeholder="Enter custom stdin (e.g., 5\\n1 2 3 4 5)"
+                className="flex-1 px-3 py-1.5 text-sm bg-background border rounded-lg focus-visible-ring font-mono resize-none min-h-[60px] max-h-[120px]"
+                disabled={isBusy}
+                aria-label="Custom stdin input"
+              />
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
