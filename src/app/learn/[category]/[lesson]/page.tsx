@@ -619,12 +619,9 @@ const additionalLessonContents: Record<string, LessonContent> = {
 };
 
 type PracticeTestCase = { input: string; expectedOutput: string; description: string };
-type PracticeVerificationResult = { input: string; expected: string; actual: string; passed: boolean; status: string };
 
 // Learn verification is intentionally local to the lesson exercise: it never writes Arena or lesson progress.
 type PracticeVerificationResult = { input: string; expected: string; actual: string; passed: boolean; status: string };
-
-;
 
 export default function LessonPage() {
   const params = useParams();
