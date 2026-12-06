@@ -30,6 +30,30 @@ interface UserDropdownProps {
 
 function UserDropdown({ user, onSignOut, onClose, buttonRef }: UserDropdownProps) {
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const [position, setPosition] = useState<{ top: number; left: number } | null>(null);
+
+  useEffect(() => {
+    const updatePosition = () => {
+      const button = buttonRef.current;
+      if (!button) return;
+      const rect = button.getBoundingClientRect();
+      const dropdownWidth = 224;
+      const dropdownHeight = dropdownRef.current?.offsetHeight || 220;
+      setPosition({
+        top: Math.max(8, Math.min(rect.bottom + 8, window.innerHeight - dropdownHeight - 8)),
+        left: Math.max(8, Math.min(rect.right - dropdownWidth, window.innerWidth - dropdownWidth - 8)),
+      });
+    };
+
+    updatePosition();
+    requestAnimationFrame(updatePosition);
+    window.addEventListener('resize', updatePosition);
+    window.addEventListener('scroll', updatePosition, true);
+    return () => {
+      window.removeEventListener('resize', updatePosition);
+      window.removeEventListener('scroll', updatePosition, true);
+    };
+  }, [buttonRef]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -46,10 +70,10 @@ function UserDropdown({ user, onSignOut, onClose, buttonRef }: UserDropdownProps
       }
     };
 
-    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('pointerdown', handleClickOutside);
     document.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('pointerdown', handleClickOutside);
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [onClose, buttonRef]);
@@ -57,7 +81,15 @@ function UserDropdown({ user, onSignOut, onClose, buttonRef }: UserDropdownProps
   const dropdownContent = (
     <div
       ref={dropdownRef}
-      className="w-56 bg-card border rounded-xl shadow-lg py-2 animate-slide-down z-[100]"
+      className="fixed w-56 bg-card border rounded-xl shadow-xl py-2 animate-slide-down z-[100]"
+      style={{
+        top: position?.top ?? 0,
+        left: position?.left ?? 0,
+        visibility: position ? 'visible' : 'hidden',
+        backgroundColor: 'hsl(var(--background))',
+        color: 'hsl(var(--foreground))',
+        borderColor: 'hsl(var(--border))',
+      }}
       role="menu"
     >
       <div className="px-4 py-3 border-b">

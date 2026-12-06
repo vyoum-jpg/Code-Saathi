@@ -199,8 +199,8 @@ export function YaarChat({ className }: YaarChatProps) {
   // is untrusted input, so raw tags must never be injected into the page.
   const renderContent = (content: string) => {
     const renderer = new marked.Renderer();
-    renderer.html = ({ text }) =>
-      text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    renderer.html = (html: string) =>
+      html.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const html = marked.parse(content, { async: false, renderer });
     return <div dangerouslySetInnerHTML={{ __html: html as string }} />;
   };
@@ -464,7 +464,7 @@ function YaarChatCompact() {
     return (
       <button
         onClick={toggleChat}
-        className="fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full bg-gradient-to-br from-primary to-orange-500 shadow-lg flex items-center justify-center focus-visible-ring animate-bounce-subtle hover:scale-105 transition-transform"
+        className="fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full bg-[#ed820e] hover:bg-[#de6a08] opacity-100 shadow-lg ring-1 ring-white/20 flex items-center justify-center focus-visible-ring animate-bounce-subtle hover:scale-105 transition-transform"
         aria-label="Open Yaar chat"
       >
         <span className="text-2xl">🤝</span>

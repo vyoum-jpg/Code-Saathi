@@ -30,12 +30,15 @@ interface YaarStore extends YaarState {
   setLessons: (lessons: Lesson[]) => void;
   updateProgress: (lessonId: string, progress: Partial<UserProgress>) => void;
   completeLesson: (lessonId: string) => void;
+  replaceLessonProgress: (progress: Record<string, UserProgress>) => void;
+  clearUserProgress: () => void;
 
   // Arena progress
   arenaProgress: Record<string, ArenaProblemProgress>;
   arenaStats: ArenaStats;
-  recordArenaAttempt: (problemId: string, language: string, passed: boolean, output?: string, error?: string) => void;
+  recordArenaAttempt: (problemId: string, language: string, passed: boolean, output?: string, error?: string, code?: string) => void;
   getArenaProgress: (problemId: string) => ArenaProblemProgress | undefined;
+  replaceArenaProgress: (progress: Record<string, ArenaProblemProgress>) => void;
   getArenaStats: () => ArenaStats;
 
   // UI state
@@ -52,6 +55,44 @@ interface YaarStore extends YaarState {
 
 const generateId = () => Math.random().toString(36).substring(2, 15);
 
+const emptyArenaStats = (): ArenaStats => ({
+  totalAttempted: 0,
+  totalSolved: 0,
+  solvedByDifficulty: { easy: 0, medium: 0, hard: 0 },
+  solvedByTopic: {},
+  acceptanceRate: 0,
+});
+
+function calculateArenaStats(progress: Record<string, ArenaProblemProgress>): ArenaStats {
+  const entries = Object.values(progress);
+  const attempted = entries.filter((item) => item.attempted).length;
+  const solved = entries.filter((item) => item.solved);
+  const solvedByDifficulty = { easy: 0, medium: 0, hard: 0 };
+  const solvedByTopic: Record<string, number> = {};
+
+  for (const [problemId, item] of Object.entries(progress)) {
+    if (!item.solved) continue;
+    const problem = arenaProblems.find((candidate) => candidate.id === problemId);
+    if (!problem) continue;
+    solvedByDifficulty[problem.difficulty] += 1;
+    solvedByTopic[problem.topic] = (solvedByTopic[problem.topic] || 0) + 1;
+  }
+
+  const lastActivity = entries
+    .map((item) => item.lastAttemptAt ? new Date(item.lastAttemptAt.getTime()) : null)
+    .filter((date): date is Date => Boolean(date && !Number.isNaN(date.getTime())))
+    .sort((a, b) => b.getTime() - a.getTime())[0];
+
+  return {
+    totalAttempted: attempted,
+    totalSolved: solved.length,
+    solvedByDifficulty,
+    solvedByTopic,
+    acceptanceRate: attempted > 0 ? solved.length / attempted : 0,
+    lastActivity,
+  };
+}
+
 export const useYaarStore = create<YaarStore>()(
   persist(
     (set, get) => ({
@@ -64,14 +105,7 @@ export const useYaarStore = create<YaarStore>()(
       lessons: [],
       progress: {},
       arenaProgress: {},
-      arenaStats: {
-        totalAttempted: 0,
-        totalSolved: 0,
-        solvedByDifficulty: { easy: 0, medium: 0, hard: 0 },
-        solvedByTopic: {},
-        acceptanceRate: 0,
-        lastActivity: undefined,
-      },
+      arenaStats: emptyArenaStats(),
       sidebarOpen: false,
       hinglishLevel: 'medium',
       voiceEnabled: true,
@@ -163,14 +197,18 @@ export const useYaarStore = create<YaarStore>()(
         }));
       },
 
+      replaceLessonProgress: (progress) => set({ progress }),
+
+      clearUserProgress: () => set({ progress: {}, arenaProgress: {}, arenaStats: emptyArenaStats() }),
+
       // Arena progress
-      recordArenaAttempt: (problemId, language, passed, output, error) => {
+      recordArenaAttempt: (problemId, language, passed, output, error, code) => {
         set((state) => {
           const existing = state.arenaProgress[problemId];
           const now = new Date();
           const newSubmission: CodeSubmission = {
             id: generateId(),
-            code: state.codeContext?.code || '',
+            code: code ?? state.codeContext?.code ?? '',
             language,
             passed,
             output,
@@ -233,6 +271,8 @@ export const useYaarStore = create<YaarStore>()(
         return get().arenaProgress[problemId];
       },
 
+      replaceArenaProgress: (progress) => set({ arenaProgress: progress, arenaStats: calculateArenaStats(progress) }),
+
       getArenaStats: () => {
         return get().arenaStats;
       },
@@ -259,12 +299,18 @@ export const useYaarStore = create<YaarStore>()(
       name: 'yaar-store',
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({
-        progress: state.progress,
-        arenaProgress: state.arenaProgress,
-        arenaStats: state.arenaStats,
+        // Progress is loaded from Supabase for the active authenticated user.
+        // Never persist progress under a shared browser-wide key.
         sidebarOpen: state.sidebarOpen,
         hinglishLevel: state.hinglishLevel,
         voiceEnabled: state.voiceEnabled,
+      }),
+      merge: (persistedState, currentState) => ({
+        ...currentState,
+        ...(persistedState as Partial<YaarStore>),
+        progress: {},
+        arenaProgress: {},
+        arenaStats: emptyArenaStats(),
       }),
     }
   )

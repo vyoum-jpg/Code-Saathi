@@ -19,15 +19,18 @@ interface LessonProgress {
   completed: boolean;
   xpEarned: number;
   completedAt: string | null;
+  codeSubmissions: any[];
 }
 
 interface ArenaProgress {
   problemId: string;
   attempted: boolean;
   solved: boolean;
+  bestLanguage: string | null;
   attempts: number;
+  firstSolvedAt: string | null;
   lastAttemptAt: string | null;
-  submissions: number;
+  submissions: any[];
 }
 
 export async function getUserProgress(): Promise<{ data: UserStats | null; error: string | null }> {
@@ -157,7 +160,16 @@ export async function getLessonProgress(): Promise<{ data: LessonProgress[] | nu
     return { data: null, error: error.message };
   }
 
-  return { data: data || [], error: null };
+  return {
+    data: (data || []).map((row) => ({
+      lessonId: row.lesson_id,
+      completed: Boolean(row.completed),
+      xpEarned: Number(row.xp_earned || 0),
+      completedAt: row.completed_at,
+      codeSubmissions: Array.isArray(row.code_submissions) ? row.code_submissions : [],
+    })),
+    error: null,
+  };
 }
 
 export async function getArenaProgress(): Promise<{ data: ArenaProgress[] | null; error: string | null }> {
@@ -178,7 +190,19 @@ export async function getArenaProgress(): Promise<{ data: ArenaProgress[] | null
     return { data: null, error: error.message };
   }
 
-  return { data: data || [], error: null };
+  return {
+    data: (data || []).map((row) => ({
+      problemId: row.problem_id,
+      attempted: Boolean(row.attempted),
+      solved: Boolean(row.solved),
+      bestLanguage: row.best_language || null,
+      attempts: Number(row.attempts || 0),
+      firstSolvedAt: row.first_solved_at,
+      lastAttemptAt: row.last_attempt_at,
+      submissions: Array.isArray(row.submissions) ? row.submissions : [],
+    })),
+    error: null,
+  };
 }
 
 export async function saveLessonProgress(

@@ -9,6 +9,8 @@ type LanguageId = ArenaLanguageId;
 import { CodeEditor, EditorToolbar, OutputPanel } from '@/components/Editor/CodeEditor';
 import { YaarChat } from '@/components/Yaar/YaarChat';
 import { useYaarStore } from '@/lib/yaar/store';
+import { useAuth } from '@/lib/auth/AuthContext';
+import { saveArenaSubmission } from '@/lib/supabase/actions';
 
 interface ProblemWorkspaceProps {
   problem: Problem;
@@ -16,6 +18,7 @@ interface ProblemWorkspaceProps {
 
 function ProblemWorkspace({ problem }: ProblemWorkspaceProps) {
   const { setCodeContext, setMode, addMessage, recordArenaAttempt } = useYaarStore();
+  const { user } = useAuth();
 
   const [language, setLanguage] = useState<LanguageId>('python');
   const [code, setCode] = useState('');
@@ -86,10 +89,10 @@ function ProblemWorkspace({ problem }: ProblemWorkspaceProps) {
     setSubmitting(true);
     setOutput('');
     setError('');
-    setTestResults([]);
+    setTestResults(null);
 
     try {
-      // The server loads visible and hidden tests by problem ID.
+      // The server loads the trusted visible and hidden tests by problem ID.
       const response = await fetch('/api/arena/execute', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -97,36 +100,75 @@ function ProblemWorkspace({ problem }: ProblemWorkspaceProps) {
       });
 
       const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || data.compileError || 'Submission failed.');
+      }
 
-      if (data.results) {
-        const results = data.results;
-        setTestResults(results);
-        const allPassed = results.every((r: any) => r.passed);
+      if (data.compileError) {
+        setError(`${data.verdict || 'Execution Error'}: ${data.compileError}`);
+        setActiveTab('test-results');
+        return;
+      }
 
-        // Record attempt in progress tracking
-        recordArenaAttempt(problem.id, language, allPassed, results[0]?.actual, results.find((r: any) => !r.passed)?.actual);
+      // Empty arrays must never pass: every configured server-side test must
+      // return one explicit verdict before progress can be updated.
+      if (
+        !Array.isArray(data.results) ||
+        data.results.length === 0 ||
+        !Number.isInteger(data.total) ||
+        data.results.length !== data.total
+      ) {
+        setError('The judge returned an incomplete result. No progress was recorded. Please retry.');
+        setActiveTab('test-results');
+        return;
+      }
 
-        if (allPassed) {
-          setOutput('✅ All test cases passed! Accepted.');
-          setActiveTab('test-results');
-        } else {
-          const failed = results.filter((r: any) => !r.passed);
-          setError(`❌ ${failed.length} test case(s) failed.`);
-          setActiveTab('test-results');
+      const results = data.results;
+      const allPassed = data.verdict === 'Accepted' && results.every((result: any) => result.passed === true);
+      setTestResults(results);
+      setActiveTab('test-results');
+
+      const failedCount = results.filter((result: any) => result.passed !== true).length;
+      const verdict = allPassed ? 'Accepted' : (data.verdict || 'Wrong Answer');
+      const outputText = results.find((result: any) => !result.hidden)?.actual || '';
+      const errorText = failedCount > 0 ? `${failedCount} test case(s) failed.` : '';
+
+      // Persist progress under the authenticated Supabase user. Guest attempts
+      // remain in memory only and are not shared between signed-in accounts.
+      if (user) {
+        const saved = await saveArenaSubmission(
+          problem.id,
+          language,
+          code,
+          allPassed,
+          outputText,
+          errorText,
+          verdict.toLowerCase().replace(/ /g, '_'),
+          lastRunTime || 0,
+          lastMemory || 0,
+          results
+        );
+
+        if (saved.error) {
+          setError(`Tests were judged, but your progress could not be saved: ${saved.error}`);
+          return;
         }
-      } else if (data.compileError) {
-        setError(`Compilation Error: ${data.compileError}`);
-      } else if (data.error) {
-        setError(data.error);
-      } else if (data.verdict === 'Compilation Error') {
-        setError('Compilation Error');
+      }
+
+      recordArenaAttempt(problem.id, language, allPassed, outputText, errorText, code);
+
+      if (allPassed) {
+        setOutput('✅ All test cases passed! Accepted.');
+        setError('');
+      } else {
+        setError(`${verdict}: ${errorText || 'One or more test cases did not pass.'}`);
       }
     } catch (err) {
       setError('Submission failed: ' + (err instanceof Error ? err.message : 'Unknown error'));
     } finally {
       setSubmitting(false);
     }
-  }, [code, language, problem, submitting, recordArenaAttempt]);
+  }, [code, language, problem, submitting, recordArenaAttempt, user, lastRunTime, lastMemory]);
 
   const handleFormat = useCallback(() => {
     // Monaco auto-formats on Shift+Alt+F

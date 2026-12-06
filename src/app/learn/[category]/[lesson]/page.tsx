@@ -9,6 +9,8 @@ import { YaarChat } from '@/components/Yaar/YaarChat';
 import { useYaarStore } from '@/lib/yaar/store';
 import { DEFAULT_CODE } from '@/lib/languages';
 import type { LanguageId } from '@/lib/languages';
+import { useAuth } from '@/lib/auth/AuthContext';
+import { saveLessonProgress } from '@/lib/supabase/actions';
 
 interface LessonContent {
   id: string;
@@ -628,6 +630,7 @@ export default function LessonPage() {
   const [activeTab, setActiveTab] = useState<'learn' | 'practice' | 'chat'>('learn');
 
   const { setMode, addMessage, completeLesson, progress } = useYaarStore();
+  const { user } = useAuth();
 
   const lessonKey = `${category}-${lessonId}`;
   const lesson = lessonContents[lessonKey] ?? lessonContents[lessonId] ?? additionalLessonContents[lessonKey];
@@ -640,6 +643,15 @@ export default function LessonPage() {
     const starterCode = lesson?.starterCode[language] || '';
     setCode(starterCode);
   }, [language, lesson]);
+
+  const handleMarkComplete = useCallback(async () => {
+    const codeSubmissions = progress[lessonKey]?.codeSubmissions || [];
+    completeLesson(lessonKey);
+    if (user) {
+      const result = await saveLessonProgress(lessonKey, true, 0, codeSubmissions);
+      if (result.error) console.error('Could not save lesson progress:', result.error);
+    }
+  }, [completeLesson, lessonKey, progress, user]);
 
   const handleCodeChange = useCallback((newCode: string) => {
     setCode(newCode);
@@ -720,7 +732,7 @@ export default function LessonPage() {
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => completeLesson(lessonKey)}
+                onClick={handleMarkComplete}
                 disabled={Boolean(progress[lessonKey]?.completed)}
                 className={cn(
                   'px-3 py-1.5 rounded-lg text-sm font-medium border transition-colors',

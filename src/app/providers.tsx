@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState, useEffect } from 'react';
 import { AuthProvider } from '@/lib/auth/AuthContext';
 import { ScrollReset } from '@/components/ScrollReset';
+import { ProgressSync } from '@/components/Progress/ProgressSync';
 
 export function Providers({ children }: { children: ReactNode }) {
   const [queryClient] = useState(
@@ -30,6 +31,7 @@ export function Providers({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
+        <ProgressSync />
         <ScrollReset />
         {children}
       </AuthProvider>

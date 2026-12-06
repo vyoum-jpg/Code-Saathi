@@ -65,16 +65,14 @@ interface RunTestsResponse {
   compile_error?: string;
   tests: Array<{
     verdict: string;
-    hidden: boolean;
-    time: number;
-    memory: number;
-    exit_code: number;
+    hidden?: boolean;
+    time?: number | string;
+    memory?: number | string;
+    exit_code?: number;
     signal?: number;
-    output: string;
+    output?: string;
     error?: string;
     truncated?: boolean;
-    files?: any[];
-    files_truncated?: boolean;
   }>;
   summary: string;
   submission: any;
@@ -229,43 +227,60 @@ async function runTestsWithOnlineCompiler(
 
     const result: RunTestsResponse = await response.json();
 
-    // Check for compile error first
-    if (result.compile_error) {
+    if (result.compile_error || result.verdict === 'compilation_error') {
       return {
         results: [],
         verdict: 'Compilation Error',
-        compileError: result.compile_error,
+        compileError: result.compile_error || 'The submitted code could not be compiled.',
+      };
+    }
+
+    // A complete result must contain one verdict for every server-owned test.
+    // Incomplete/skipped judging must never be interpreted as Accepted.
+    if (!Array.isArray(result.tests) || result.tests.length !== testCases.length || result.total !== testCases.length) {
+      return {
+        results: [],
+        verdict: 'Execution Error',
+        compileError: `Incomplete judging response: expected ${testCases.length} test results, received ${Array.isArray(result.tests) ? result.tests.length : 0}. Please retry.`,
       };
     }
 
     const results = result.tests.map((test, index) => {
-      const hidden = Boolean(test.hidden || testCases[index]?.hidden);
+      const hidden = Boolean(testCases[index]?.hidden);
+      const status = typeof test.verdict === 'string' ? test.verdict.toLowerCase() : 'unknown';
       return {
         input: hidden ? '' : testCases[index]?.input ?? '',
         expected: hidden ? '' : testCases[index]?.expectedOutput ?? '',
-        actual: hidden ? '' : test.output,
-        passed: test.verdict === 'accepted',
+        actual: hidden ? '' : test.output ?? '',
+        passed: status === 'accepted',
         hidden,
         time: test.time,
         memory: test.memory,
-        status: test.verdict,
+        status,
       };
     });
 
-    // Determine overall verdict
-    const allPassed = results.every(r => r.passed);
-    let verdict = allPassed ? 'Accepted' : 'Wrong Answer';
-
-    // Check for runtime errors
-    if (results.some(r => r.status && r.status !== 'accepted' && r.status !== 'wrong_answer')) {
-      verdict = 'Runtime Error';
-    }
+    const allPassed = results.length === testCases.length &&
+      result.verdict === 'accepted' &&
+      result.passed === testCases.length &&
+      results.every((test) => test.passed);
+    const hasCompileError = results.some((test) => test.status === 'compilation_error');
+    const hasExecutionError = results.some((test) => [
+      'runtime_error', 'time_limit_exceeded', 'memory_limit_exceeded',
+      'output_limit_exceeded', 'internal_error', 'skipped', 'unknown',
+    ].includes(test.status));
 
     return {
       results,
-      verdict,
-      compileError: result.compile_error,
+      verdict: allPassed
+        ? 'Accepted'
+        : hasCompileError
+          ? 'Compilation Error'
+          : hasExecutionError
+            ? 'Execution Error'
+            : 'Wrong Answer',
     };
+
   } catch (err) {
     console.error('OnlineCompiler test execution error:', err);
     return { results: [], verdict: 'Error', compileError: `Test execution failed: ${err instanceof Error ? err.message : 'Unknown error'}` };
@@ -333,10 +348,11 @@ export async function POST(request: NextRequest) {
           results: [],
           verdict: 'Compilation Error',
           compileError,
+          total: testCases.length,
         });
       }
 
-      return NextResponse.json({ results, verdict });
+      return NextResponse.json({ results, verdict, total: testCases.length, passed: results.filter((result) => result.passed).length });
     }
 
     // Single execution (for Run) - use sample input
