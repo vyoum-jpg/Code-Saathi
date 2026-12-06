@@ -1,0 +1,148 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
+    --primary: 24 95% 53%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --accent: 210 40% 96.1%;
+    --accent-foreground: 222.2 47.4% 11.2%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 24 95% 53%;
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    --background: 224 71% 4%;
+    --foreground: 213 31% 91%;
+    --primary: 24 95% 53%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 24 95% 53%;
+  }
+}
+
+@layer base {
+  * {
+    border-color: hsl(var(--border));
+  }
+  body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    @apply antialiased;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  .animate-in {
+    animation: animateIn 0.3s ease-out forwards;
+  }
+
+  @keyframes animateIn {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+/* Monaco Editor customizations */
+.monaco-editor .margin-view-overlays .line-numbers {
+  font-size: 0.75rem;
+  color: hsl(var(--muted-foreground) / 0.6);
+}
+
+.monaco-editor .cursor {
+  background-color: hsl(var(--primary));
+}
+
+/* Code block styling */
+.prose pre {
+  background-color: hsl(var(--muted) / 0.5);
+  @apply rounded-lg p-4 overflow-x-auto;
+}
+
+.prose code {
+  @apply font-mono text-sm;
+}
+
+.prose pre code {
+  @apply bg-transparent p-0 text-base;
+}
+
+/* Chat message animations */
+@keyframes messageIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-message-in {
+  animation: messageIn 0.3s ease-out forwards;
+}
+
+/* Typing indicator */
+.typing-dots span {
+  @apply w-2 h-2 rounded-full animate-bounce;
+  background-color: hsl(var(--primary) / 0.6);
+  animation-delay: calc(var(--i) * 150ms);
+}
+
+/* Focus visible */
+.focus-visible-ring {
+  @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2;
+  --tw-ring-color: hsl(var(--primary));
+  --tw-ring-offset-color: hsl(var(--background));
+}
+
+/* Glass morphism */
+.glass {
+  background-color: hsl(0 0% 100% / 0.8);
+  @apply dark:bg-gray-900/80 backdrop-blur-lg;
+}
+
+.glass-strong {
+  background-color: hsl(0 0% 100% / 0.9);
+  @apply dark:bg-gray-900/90 backdrop-blur-xl;
+}

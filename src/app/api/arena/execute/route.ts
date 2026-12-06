@@ -1,0 +1,325 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { getLanguageById } from '@/lib/languages';
+
+// OnlineCompiler.io API configuration
+// Get your API key from: https://onlinecompiler.io/
+const ONLINE_COMPILER_API_URL = process.env.ONLINE_COMPILER_API_URL || 'https://api.onlinecompiler.io';
+const ONLINE_COMPILER_API_KEY = process.env.ONLINE_COMPILER_API_KEY;
+
+interface ExecuteRequest {
+  code: string;
+  language: string;
+  input?: string;
+  testCases?: Array<{ input: string; expectedOutput: string; hidden?: boolean }>;
+  mode?: 'run' | 'submit';
+}
+
+interface RunCodeRequest {
+  compiler: string;
+  code: string;
+  input?: string;
+  time_limit?: number;
+  memory_limit?: number;
+}
+
+interface RunTestsRequest {
+  compiler: string;
+  code: string;
+  tests: Array<{
+    input: string;
+    expected_output: string;
+    hidden?: boolean;
+    weight?: number;
+  }>;
+  checker?: string;
+  scoring?: string;
+  time_limit?: number;
+  memory_limit?: number;
+  stop_on_failure?: boolean;
+  async?: boolean;
+  input?: string;
+}
+
+interface RunCodeResponse {
+  output: string;
+  error?: string;
+  status: 'success' | 'error';
+  exit_code: number;
+  signal?: number;
+  truncated?: boolean;
+  time: number;
+  total: number;
+  memory: number;
+  files?: any[];
+  files_truncated?: boolean;
+  time_limit: number;
+  memory_limit: number;
+}
+
+interface RunTestsResponse {
+  verdict: string;
+  score: number;
+  passed: number;
+  total: number;
+  compile_error?: string;
+  tests: Array<{
+    verdict: string;
+    hidden: boolean;
+    time: number;
+    memory: number;
+    exit_code: number;
+    signal?: number;
+    output: string;
+    error?: string;
+    truncated?: boolean;
+    files?: any[];
+    files_truncated?: boolean;
+  }>;
+  summary: string;
+  submission: any;
+  receipt?: string;
+}
+
+interface ExecutionResult {
+  output?: string;
+  error?: string;
+  time?: number | null;
+  memory?: number | null;
+  status?: string;
+}
+
+async function executeWithOnlineCompiler(
+  code: string,
+  language: string,
+  input?: string
+): Promise<ExecutionResult> {
+  const langConfig = getLanguageById(language);
+  if (!langConfig) {
+    return { error: `Language ${language} not supported` };
+  }
+
+  const apiKey = process.env.ONLINE_COMPILER_API_KEY;
+  if (!apiKey) {
+    return { error: 'OnlineCompiler API key not configured. Please add ONLINE_COMPILER_API_KEY to environment variables.' };
+  }
+
+  const endpoint = `${ONLINE_COMPILER_API_URL}/api/run-code-sync/`;
+
+  const requestBody: RunCodeRequest = {
+    compiler: langConfig.compilerId,
+    code,
+    input: input || '',
+    time_limit: 30,
+    memory_limit: 256,
+  };
+
+  try {
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify(requestBody),
+    });
+
+    if (!response.ok) {
+      if (response.status === 401 || response.status === 403) {
+        return { error: 'OnlineCompiler API authentication failed. Please check your API key.' };
+      } else if (response.status === 429) {
+        return { error: 'OnlineCompiler API rate limit exceeded. Please wait and retry.' };
+      }
+      const errorText = await response.text();
+      return { error: `OnlineCompiler API error (${response.status}): ${errorText}` };
+    }
+
+    const result: RunCodeResponse = await response.json();
+
+    if (result.status === 'error' || result.exit_code !== 0) {
+      const isCompilationError = result.exit_code !== 0 && (result.output?.includes('error:') || result.error?.includes('error:'));
+      return {
+        output: result.output,
+        error: result.error || result.output,
+        status: isCompilationError ? 'Compilation Error' : 'Runtime Error',
+        time: result.time,
+        memory: result.memory,
+      };
+    }
+
+    return {
+      output: result.output,
+      status: 'Accepted',
+      time: result.time,
+      memory: result.memory,
+    };
+  } catch (err) {
+    console.error('OnlineCompiler execution error:', err);
+    return { error: `Execution failed: ${err instanceof Error ? err.message : 'Unknown error'}` };
+  }
+}
+
+async function runTestsWithOnlineCompiler(
+  code: string,
+  language: string,
+  testCases: Array<{ input: string; expectedOutput: string; hidden?: boolean }>
+): Promise<{
+  results: Array<{
+    input: string;
+    expected: string;
+    actual: string;
+    passed: boolean;
+    hidden: boolean;
+    time?: number;
+    memory?: number;
+    status?: string;
+  }>;
+  verdict: string;
+  compileError?: string;
+}> {
+  const langConfig = getLanguageById(language);
+  if (!langConfig) {
+    return { results: [], verdict: 'Error', compileError: `Language ${language} not supported` };
+  }
+
+  const apiKey = process.env.ONLINE_COMPILER_API_KEY;
+  if (!apiKey) {
+    return { results: [], verdict: 'Error', compileError: 'OnlineCompiler API key not configured' };
+  }
+
+  const endpoint = `${ONLINE_COMPILER_API_URL}/api/run-tests/`;
+
+  const requestBody: RunTestsRequest = {
+    compiler: langConfig.compilerId,
+    code,
+    tests: testCases.map((tc) => ({
+      input: tc.input,
+      expected_output: tc.expectedOutput,
+      hidden: tc.hidden || false,
+      weight: 1,
+    })),
+    checker: 'trim',
+    scoring: 'all_or_nothing',
+    time_limit: 30,
+    memory_limit: 256,
+    stop_on_failure: false,
+  };
+
+  try {
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify(requestBody),
+    });
+
+    if (!response.ok) {
+      if (response.status === 401 || response.status === 403) {
+        return { results: [], verdict: 'Error', compileError: 'OnlineCompiler API authentication failed. Please check your API key.' };
+      } else if (response.status === 429) {
+        return { results: [], verdict: 'Error', compileError: 'OnlineCompiler API rate limit exceeded. Please wait and retry.' };
+      }
+      const errorText = await response.text();
+      return { results: [], verdict: 'Error', compileError: `OnlineCompiler API error (${response.status}): ${errorText}` };
+    }
+
+    const result: RunTestsResponse = await response.json();
+
+    // Check for compile error first
+    if (result.compile_error) {
+      return {
+        results: [],
+        verdict: 'Compilation Error',
+        compileError: result.compile_error,
+      };
+    }
+
+    const results = result.tests.map((test, index) => ({
+      input: testCases[index].input,
+      expected: testCases[index].expectedOutput,
+      actual: test.output,
+      passed: test.verdict === 'accepted',
+      hidden: test.hidden,
+      time: test.time,
+      memory: test.memory,
+      status: test.verdict,
+    }));
+
+    // Determine overall verdict
+    const allPassed = results.every(r => r.passed);
+    let verdict = allPassed ? 'Accepted' : 'Wrong Answer';
+
+    // Check for runtime errors
+    if (results.some(r => r.status && r.status !== 'accepted' && r.status !== 'wrong_answer')) {
+      verdict = 'Runtime Error';
+    }
+
+    return {
+      results,
+      verdict,
+      compileError: result.compile_error,
+    };
+  } catch (err) {
+    console.error('OnlineCompiler test execution error:', err);
+    return { results: [], verdict: 'Error', compileError: `Test execution failed: ${err instanceof Error ? err.message : 'Unknown error'}` };
+  }
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    const { code, language, input, testCases, mode }: ExecuteRequest = await request.json();
+
+    if (!code || !language) {
+      return NextResponse.json(
+        { error: 'Code and language are required' },
+        { status: 400 }
+      );
+    }
+
+    // Validate compiler ID exists
+    const langConfig = getLanguageById(language);
+    if (!langConfig) {
+      return NextResponse.json(
+        { error: `Language ${language} not supported` },
+        { status: 400 }
+      );
+    }
+
+    // If test cases provided, run against all (for Submit)
+    if (testCases && testCases.length > 0) {
+      const { results, verdict, compileError } = await runTestsWithOnlineCompiler(
+        code,
+        language,
+        testCases
+      );
+
+      if (compileError) {
+        return NextResponse.json({
+          results: [],
+          verdict: 'Compilation Error',
+          compileError,
+        });
+      }
+
+      return NextResponse.json({ results, verdict });
+    }
+
+    // Single execution (for Run) - use sample input
+    const result = await executeWithOnlineCompiler(code, language, input);
+
+    return NextResponse.json({
+      output: result.output,
+      error: result.error,
+      time: result.time,
+      memory: result.memory,
+      status: result.status,
+    });
+  } catch (error) {
+    console.error('Arena execution error:', error);
+    return NextResponse.json(
+      { error: 'Internal server error' },
+      { status: 500 }
+    );
+  }
+}
