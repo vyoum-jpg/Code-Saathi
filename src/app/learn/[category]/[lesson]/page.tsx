@@ -27,7 +27,7 @@ interface LessonContent {
 }
 
 const lessonContents: Record<string, LessonContent> = {
-  'python-python-basics': {
+  'python-basics': {
     id: 'basics',
     title: 'Python Basics',
     description: 'Variables, types, print, input',
