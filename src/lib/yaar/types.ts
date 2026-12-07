@@ -17,6 +17,14 @@ export interface CodeContext {
   fileName?: string;
   cursorPosition?: { line: number; column: number };
   errorMessage?: string;
+  pageType?: 'playground' | 'learn' | 'arena' | 'other';
+  pageTitle?: string;
+  pageDescription?: string;
+  lessonTitle?: string;
+  exerciseTitle?: string;
+  problemTitle?: string;
+  problemStatement?: string;
+  route?: string;
 }
 
 export interface YaarResponse {

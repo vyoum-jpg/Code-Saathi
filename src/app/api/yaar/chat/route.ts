@@ -45,12 +45,22 @@ function buildMessages(
   if (codeContext) {
     messages.push({
       role: 'system' as const,
-      content: `Current editor context:
-Language: ${codeContext.language}
+      content: `CURRENT CODE SAATHI PAGE CONTEXT (the user's active workspace):
+Page type: ${codeContext.pageType || 'unknown'}
+Page title: ${codeContext.pageTitle || 'unknown'}
+Page description: ${codeContext.pageDescription || 'not available'}
+Route: ${codeContext.route || 'unknown'}
+Lesson: ${codeContext.lessonTitle || 'not on a lesson page'}
+Practice exercise: ${codeContext.exerciseTitle || 'none selected'}
+Arena problem: ${codeContext.problemTitle || 'not on an Arena problem'}
+Problem statement: ${codeContext.problemStatement || 'not available'}
+Editor language: ${codeContext.language}
 File: ${codeContext.fileName || 'untitled'}
-${codeContext.selectedText ? `Selected code:\n\`\`\`${codeContext.language}\n${codeContext.selectedText}\n\`\`\`` : ''}
-${codeContext.errorMessage ? `Error message: ${codeContext.errorMessage}` : ''}
-${!codeContext.selectedText && codeContext.code ? `Full file:\n\`\`\`${codeContext.language}\n${codeContext.code}\n\`\`\`` : ''}`,
+${codeContext.selectedText ? `USER-SELECTED CODE (prioritize this when they say "this code"):\n\`\`\`${codeContext.language}\n${codeContext.selectedText}\n\`\`\`` : ''}
+${codeContext.errorMessage ? `LATEST COMPILER ERROR/OUTPUT:\n${codeContext.errorMessage}` : ''}
+${!codeContext.selectedText && codeContext.code ? `CURRENT EDITOR CODE:\n\`\`\`${codeContext.language}\n${codeContext.code}\n\`\`\`` : ''}
+
+Use this context to resolve references such as "this code", "this question", "this page", and "my error". If relevant context is absent, ask a concise clarifying question. Never claim to see content that is not included here.`,
     });
   }
 
@@ -101,6 +111,14 @@ export async function POST(request: NextRequest) {
           code: typeof rawContext.code === 'string' ? rawContext.code.slice(0, 15000) : undefined,
           selectedText: typeof rawContext.selectedText === 'string' ? rawContext.selectedText.slice(0, 8000) : undefined,
           errorMessage: typeof rawContext.errorMessage === 'string' ? rawContext.errorMessage.slice(0, 4000) : undefined,
+          pageType: ['playground', 'learn', 'arena', 'other'].includes(rawContext.pageType) ? rawContext.pageType : undefined,
+          pageTitle: typeof rawContext.pageTitle === 'string' ? rawContext.pageTitle.slice(0, 200) : undefined,
+          pageDescription: typeof rawContext.pageDescription === 'string' ? rawContext.pageDescription.slice(0, 3000) : undefined,
+          lessonTitle: typeof rawContext.lessonTitle === 'string' ? rawContext.lessonTitle.slice(0, 200) : undefined,
+          exerciseTitle: typeof rawContext.exerciseTitle === 'string' ? rawContext.exerciseTitle.slice(0, 200) : undefined,
+          problemTitle: typeof rawContext.problemTitle === 'string' ? rawContext.problemTitle.slice(0, 200) : undefined,
+          problemStatement: typeof rawContext.problemStatement === 'string' ? rawContext.problemStatement.slice(0, 5000) : undefined,
+          route: typeof rawContext.route === 'string' ? rawContext.route.slice(0, 300) : undefined,
           cursorPosition: rawContext.cursorPosition,
         }
       : null;

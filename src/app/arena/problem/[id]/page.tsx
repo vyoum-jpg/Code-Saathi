@@ -37,6 +37,22 @@ function ProblemWorkspace({ problem }: ProblemWorkspaceProps) {
   const [customInput, setCustomInput] = useState<string>(problem.sampleInput || '');
   const [useCustomInput, setUseCustomInput] = useState(false);
 
+  useEffect(() => {
+    setCodeContext((prev) => ({
+      ...(prev ?? { code, language }),
+      pageType: 'arena',
+      pageTitle: 'Arena',
+      pageDescription: `Coding challenge workspace. Topic: ${problem.topic}. Difficulty: ${problem.difficulty}.`,
+      problemTitle: problem.title,
+      problemStatement: problem.description,
+      route: `/arena/problem/${problem.id}`,
+      language,
+      code,
+      errorMessage: error || (output ? `Program output:\n${output}` : undefined),
+    }));
+    return () => setCodeContext(null);
+  }, [problem.id, problem.title, problem.description, problem.topic, problem.difficulty, language, error, output, activeTab, setCodeContext]);
+
   // Load starter code template for reference (but start with blank editor)
   const starterCodeTemplate = problem.starterCode[language] || '';
 

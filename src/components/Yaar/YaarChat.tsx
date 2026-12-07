@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { cn } from '@/lib/utils';
+import { usePathname } from 'next/navigation';
 import { useYaarStore } from '@/lib/yaar/store';
 import type { ChatMessage, YaarMode, CodeContext } from '@/lib/yaar/types';
 import { YAAR_MODE_LABELS } from '@/lib/yaar/types';
@@ -12,6 +13,7 @@ interface YaarChatProps {
 }
 
 export function YaarChat({ className }: YaarChatProps) {
+  const pathname = usePathname();
   const {
     messages,
     isLoading,
@@ -130,7 +132,19 @@ export function YaarChat({ className }: YaarChatProps) {
           message: text,
           mode: currentMode,
           history: messages,
-          codeContext,
+          codeContext: {
+            ...(codeContext ?? { code: '', language: 'text' }),
+            route: pathname || '/',
+            pageType: codeContext?.pageType || 'other',
+            pageTitle: codeContext?.pageTitle || (
+              pathname === '/' ? 'Home' :
+              pathname.startsWith('/dashboard') ? 'Dashboard' :
+              pathname.startsWith('/arena') ? 'Arena' :
+              pathname.startsWith('/learn') ? 'Learn' :
+              pathname.startsWith('/playground') ? 'Code Playground' :
+              pathname.replace(/^\//, '').split('/').filter(Boolean).join(' / ') || 'Home'
+            ),
+          },
           hinglishLevel,
         }),
       });

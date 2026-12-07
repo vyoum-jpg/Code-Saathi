@@ -647,7 +647,7 @@ export default function LessonPage() {
   const [customInput, setCustomInput] = useState('Code Saathi\n19\n');
   const [useCustomInput, setUseCustomInput] = useState(true);
 
-  const { setMode, addMessage, completeLesson, progress } = useYaarStore();
+  const { setMode, addMessage, completeLesson, progress, setCodeContext } = useYaarStore();
   const progressSyncStatus = useYaarStore((state) => state.progressSyncStatus);
   const progressSyncError = useYaarStore((state) => state.progressSyncError);
   const { user, loading: authLoading } = useAuth();
@@ -660,6 +660,23 @@ export default function LessonPage() {
   const selectedPracticeConfig = selectedPracticeKey ? learnPracticeExercises[selectedPracticeKey] : undefined;
   const selectedPractice = activePracticeIndex === null ? null : lesson?.practiceProblems[activePracticeIndex] ?? null;
   const selectedPracticeHasVerifier = Boolean(selectedPracticeKey && LEARN_PRACTICE_EXERCISE_KEYS.includes(selectedPracticeKey));
+
+  useEffect(() => {
+    if (!lesson) return;
+    setCodeContext((prev) => ({
+      ...(prev ?? { code, language }),
+      pageType: 'learn',
+      pageTitle: 'Learn',
+      pageDescription: lesson.description,
+      lessonTitle: lesson.title,
+      exerciseTitle: selectedPractice?.title || undefined,
+      route: `/learn/${category}/${lessonKey}`,
+      language,
+      code,
+      errorMessage: error || (output ? `Program output:\n${output}` : undefined),
+    }));
+    return () => setCodeContext(null);
+  }, [lesson, category, lessonKey, selectedPractice?.title, language, error, output, activeTab, setCodeContext]);
 
   useEffect(() => {
     setLanguage(category === 'web' ? 'javascript' : 'python');

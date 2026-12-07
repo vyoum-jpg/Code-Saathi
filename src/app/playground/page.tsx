@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { DEFAULT_CODE, type LanguageId } from '@/lib/languages';
@@ -15,6 +15,19 @@ export default function PlaygroundPage() {
   const [error, setError] = useState<string | undefined>();
   const [running, setRunning] = useState(false);
   const { setCodeContext } = useYaarStore();
+
+  useEffect(() => {
+    setCodeContext((prev) => ({
+      ...(prev ?? { code: '', language }),
+      pageType: 'playground',
+      pageTitle: 'Code Playground',
+      pageDescription: 'A general-purpose coding workspace where the user can write and run code.',
+      route: '/playground',
+      language,
+      code,
+    }));
+    return () => setCodeContext(null);
+  }, [setCodeContext, language]);
 
   const handleCodeChange = useCallback((newCode: string) => {
     setCode(newCode);

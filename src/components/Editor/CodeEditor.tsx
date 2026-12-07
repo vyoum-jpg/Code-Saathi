@@ -48,12 +48,13 @@ export function CodeEditor({
       (document.activeElement as HTMLElement).blur();
     }
 
-    setCodeContext({
+    setCodeContext((prev) => ({
+      ...(prev ?? {}),
       code: editor.getValue(),
       language,
       selectedText: undefined,
       cursorPosition: { line: 1, column: 1 },
-    });
+    }));
 
     // Keep subscriptions so they can be disposed when the React component unmounts.
     editorDisposablesRef.current.push(
